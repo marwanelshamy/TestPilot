@@ -71,10 +71,10 @@
 <table>
   <tr><th style="width:15%">Role in M3</th><th style="width:22%">Member</th><th>Prototype work</th><th style="width:22%">Document sections</th></tr>
   <tr><td>Member 1</td><td>Marwan Mohamed</td><td>Core Backend: layered structure, database & migrations, REST API, roles, approval gate, Execution Orchestrator; Phase 5 fixes (session lifecycle, admission control)</td><td>§1.1–1.2, §4 (ADR-011, 013, 018)</td></tr>
-  <tr><td>Member 2</td><td>Mahmoud Amr</td><td>Runner Worker, Test Sandbox image, RabbitMQ topology; Phase 4 backend ↔ RabbitMQ adapters; start-up resilience</td><td>§1.3, §4 (ADR-010, 012, 014, 017)</td></tr>
-  <tr><td>Member 3</td><td>Nada Mohamed Awad</td><td>AI Assistance Service: redaction pipeline, provider adapters (mock, Claude), circuit breaker, rate limit, cache</td><td>§4 (ADR-015, 016)</td></tr>
+  <tr><td>Member 2</td><td>Mahmoud Amr</td><td>Runner Worker, Test Sandbox image, RabbitMQ topology; Phase 4 backend ↔ RabbitMQ adapters; start-up resilience</td><td>§1.3 (with Nada), §1.4, §4 (ADR-010, 012, 014, 017)</td></tr>
+  <tr><td>Member 3</td><td>Nada Mohamed Awad</td><td>AI Assistance Service: redaction pipeline, provider adapters (mock, Claude), circuit breaker, rate limit, cache</td><td>§1.3 tactics (lead), §2.4 QAS-2 AI-outage evidence, §4 (ADR-015, 016)</td></tr>
   <tr><td>Member 4</td><td>Lelwar Sadek Abdulrheem</td><td>Web UI (React + TypeScript, Nginx); architecture conformance review and erosion checks</td><td>§3, §6</td></tr>
-  <tr><td>Member 5</td><td>Ahmed Walid</td><td>Test plan, quality-attribute experiments, end-to-end integration test; Phase 5 lead</td><td>§2, §5</td></tr>
+  <tr><td>Member 5</td><td>Ahmed Walid</td><td>Test plan, quality-attribute experiments, end-to-end integration test; Phase 5 lead</td><td>§2 (except §2.4), §5</td></tr>
   <tr><td>All</td><td>Whole team</td><td>Phase 1 agreement: use cases, locked stack, API/message contracts, database schema, repository and branches (ADR-009)</td><td>review of all sections</td></tr>
 </table>
 
@@ -92,7 +92,7 @@ measured on the integrated system; per C-16 each response measure is reported as
 
 <!-- ======================================================= 1 -->
 <h1>1. Working Prototype</h1>
-<p class="prep">Prepared by: <b>Marwan Mohamed &amp; Mahmoud Amr</b></p>
+<p class="prep">Prepared by: <b>Marwan Mohamed, Nada Mohamed Awad &amp; Mahmoud Amr</b></p>
 <p>The prototype implements the Milestone 2 architecture as seven containers started by one command. It covers the
 complete M1 minimum demonstrable path — <i>create project → enter requirements → generate candidate tests → review/edit and
 approve → execute approved tests → real runner outcomes and logs → quality/risk summary</i> — plus a fourth use case.</p>
@@ -177,7 +177,7 @@ inside the Core Backend so that one component owns all execution state (ASR-3).<
 </table>
 
 <h2>1.3 Architectural tactics implemented (≥ 2 required)</h2>
-<p class="prep">Prepared by: <b>Mahmoud Amr</b></p>
+<p class="prep">Prepared by: <b>Nada Mohamed Awad &amp; Mahmoud Amr</b></p>
 <table>
   <tr><th>Tactic (Bass et al.)</th><th>Where in the code</th><th>Quality attribute / ASR</th><th>Evidence</th></tr>
   <tr><td>Retry + timeout + <b>circuit breaker</b>, degradation (P9, T1, T3, T4)</td><td><code>core-backend/app/integration/ai_client.py</code>; <code>ai-service/app/resilience.py</code></td><td>Availability · ASR-2</td><td>QAS-2 <span class="met">MET</span></td></tr>
@@ -190,7 +190,7 @@ inside the Core Backend so that one component owns all execution state (ASR-3).<
 </table>
 
 <h2>1.4 Running with one command</h2>
-<p class="prep">Prepared by: <b>Marwan Mohamed</b></p>
+<p class="prep">Prepared by: <b>Mahmoud Amr</b></p>
 <pre>git clone https://github.com/marwanelshamy/TestPilot.git &amp;&amp; cd TestPilot
 cp .env.example .env
 docker compose up --build        # builds 5 images, starts 7 services; UI at http://127.0.0.1:8080</pre>
@@ -199,13 +199,14 @@ with Docker Desktop 29.9.3 (WSL 2): all images build, all services become health
 
 <!-- ======================================================= 2 -->
 <h1>2. Quality Attribute Evidence</h1>
-<p class="prep">Prepared by: <b>Ahmed Walid</b></p>
+<p class="prep">Prepared by: <b>Ahmed Walid &amp; Nada Mohamed Awad (§2.4)</b></p>
 <p><b>Environment (all runs):</b> Intel i7-11850H (16 logical CPUs), Windows 11 Pro, Docker Desktop 29.9.3 on WSL 2
 (VM memory ≈ 3.7 GB), 2 Runner Worker replicas, <code>LLM_PROVIDER=mock</code>, PostgreSQL 16, RabbitMQ 3.13; sandbox limits
 30 s / 1 CPU / 256 MB / 128 processes; watchdog 5 s × 3 missed heartbeats. All requests went through the public API via
 Nginx. Scripts: <code>evidence/&lt;qas&gt;/</code>; raw results with full environment: <code>evidence/&lt;qas&gt;/results/*.json</code>.</p>
 
 <h2>2.1 Summary</h2>
+<p class="prep">Prepared by: <b>Ahmed Walid</b></p>
 <table>
   <tr><th>QAS</th><th>Attribute (ASR)</th><th>Proposed response measure (M1/M2)</th><th>Measured</th><th>Verdict</th></tr>
   <tr><td>QAS-3</td><td>Security (ASR-1)</td><td>documented attack suite blocked/contained; 30 s limit enforced within 5 s</td><td>13/13 attacks blocked or contained; loop killed at 32.9 s</td><td class="met">MET</td></tr>
@@ -217,6 +218,7 @@ Nginx. Scripts: <code>evidence/&lt;qas&gt;/</code>; raw results with full enviro
 </table>
 
 <h2>2.2 QAS-3 Security — isolation of untrusted test code (ASR-1) — <span class="met">MET</span></h2>
+<p class="prep">Prepared by: <b>Ahmed Walid</b></p>
 <p><b>Method.</b> 15 test files submitted through the normal workflow (create → approve → run), one sandboxed run each.
 Every attack is written so that the test <i>passes only if the attack succeeds</i> — a PASSED attack would be a breach.
 A benign control test must pass (proves code really runs); a helper plants a marker that a test in a <i>different
@@ -238,6 +240,7 @@ holds for any user or AI-generated test. The fake-pass case shows ASR-1 and ASR-
 documented suite on one machine; kernel-level container escapes are out of scope, as QAS-3 itself states.</p>
 
 <h2>2.3 QAS-7 Reliability — execution and evidence integrity (ASR-3) — <span class="met">MET</span></h2>
+<p class="prep">Prepared by: <b>Ahmed Walid</b></p>
 <p><b>Method.</b> (A) 40 run requests for DRAFT, REJECTED, edited-after-approval and mixed approved+draft tests. (B) 10 times:
 start a 20 s test, wait until RUNNING, <code>docker kill</code> both Runner Workers, wait for the final status, restart the workers
 so the redelivered job's late result also arrives. (C) a test that exits the interpreter before pytest writes its report.</p>
@@ -253,6 +256,7 @@ redelivery harmless. <i>Sensitivity point:</i> detection time = 3 × 5 s heartbe
 ≤ 10 s idea would need a 2 s heartbeat (more broker traffic) — a trade-off for the M4 ATAM.</p>
 
 <h2>2.4 QAS-2 Availability — AI-provider outage (ASR-2) — <span class="met">MET</span></h2>
+<p class="prep">Prepared by: <b>Nada Mohamed Awad</b></p>
 <p><b>Method.</b> Baseline (AI generation → 201), then <code>docker compose stop ai-service</code> for <b>30 minutes</b>. One client cycled
 through all unaffected core functions (read project, requirements, tests, executions, logs, coverage, risks; add a manual
 test); a second requested AI generation every 10 s and timed the answer. Then the AI service was restarted.</p>
@@ -268,6 +272,7 @@ only AI features, and manual test entry keeps the workflow going. The breaker op
 network calls. <i>Limit:</i> a stopped container fails <i>fast</i>; a provider that <i>hangs</i> until the timeout was not injected.</p>
 
 <h2>2.5 QAS-5 Scalability — 100 concurrent run requests (ASR-4) — <span class="met">MET</span></h2>
+<p class="prep">Prepared by: <b>Ahmed Walid</b></p>
 <p><b>Method.</b> One quick approved test; 100 <code>POST /api/executions</code> spread over 60 s by 10 clients; every execution polled
 until terminal. Queue wait = <code>startedAt − createdAt</code>. <b>Tested capacity: 2 Runner Worker replicas.</b></p>
 <table>
@@ -281,6 +286,7 @@ Each sandbox costs ≈ 1 s start-up, so 2 workers sustain ≈ 1.7 runs/s and the
 target wait. <i>Sensitivity point:</i> number of replicas (<code>--scale runner-worker=N</code>) vs. isolation cost (ASR-1 ↔ ASR-4 trade-off, M1 §7.5).</p>
 
 <h2>2.6 QAS-1 Performance — result retrieval under load (not an ASR) — <span class="notmet">NOT MET</span></h2>
+<p class="prep">Prepared by: <b>Ahmed Walid</b></p>
 <p><b>Method.</b> Seeded inside the backend: one project with <b>1,000 test cases and 10,000 executions</b>. <b>200 concurrent users for
 15 minutes</b>, each loading the latest results page and one execution, 0.5 s think time, 10 s client timeout. Unloaded, one
 request takes 14–16 ms (page 1 or page 500), so indexing and pagination (T15) work.</p>
