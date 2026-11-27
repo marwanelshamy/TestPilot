@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TestPilot AI — Team Demo Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root { --ink:#1d1b2e; --muted:#5d5a73; --line:#e3e0ef; --violet:#6d4aff; --teal:#0fa3a3; --soft:#f5f3ff; --ok:#14804a; --bad:#c0362c; --warn:#a15c00; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 4pt; letter-spacing: -.5pt; }
+  h2 { font-size: 15pt; margin: 0 0 8pt; padding-bottom: 5pt; border-bottom: 2px solid var(--line); display:flex; align-items:center; gap:8pt; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; color: var(--violet); }
+  p { margin: 0 0 6pt; }
+  ol, ul { margin: 0 0 6pt; padding-left: 17pt; }
+  li { margin-bottom: 2pt; }
+  code, pre { font-family: "Cascadia Code", Consolas, monospace; font-size: 9pt; }
+  code { background: var(--soft); padding: 0 3pt; border-radius: 3pt; }
+  pre { background: #17152a; color: #e9e6ff; padding: 8pt 10pt; border-radius: 6pt; margin: 4pt 0 8pt; white-space: pre-wrap; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.8pt; }
+  th, td { border: 1px solid var(--line); padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .cover { height: 255mm; display:flex; flex-direction:column; justify-content:center; padding: 0 6mm;
+           background: radial-gradient(circle at 15% 20%, #e7e0ff 0, transparent 45%), radial-gradient(circle at 85% 80%, #d5f5f3 0, transparent 45%); border-radius: 10pt; }
+  .brand { font-weight: 700; color: var(--violet); font-size: 12pt; letter-spacing: 1pt; text-transform: uppercase; }
+  .lead { font-size: 13pt; color: var(--muted); margin: 6pt 0 18pt; max-width: 140mm; }
+  .box { border: 1px solid var(--line); border-radius: 8pt; padding: 9pt 11pt; margin: 6pt 0 10pt; background: #fff; }
+  .box.tip { border-left: 4px solid var(--teal); }
+  .box.warn { border-left: 4px solid var(--warn); background: #fffaf2; }
+  .box.key { border-left: 4px solid var(--violet); background: var(--soft); }
+  .role { display:inline-block; font-size: 8.5pt; font-weight:700; padding: 1pt 7pt; border-radius: 10pt; color:#fff; vertical-align: middle; }
+  .dev { background: var(--violet); } .qa { background: var(--teal); } .lead-r { background: #d9822b; } .adm { background: #5d5a73; }
+  .yes { color: var(--ok); font-weight: 700; } .no { color: var(--bad); }
+  .expect { font-size: 9.5pt; color: var(--ok); margin: 2pt 0 6pt 17pt; }
+  .expect::before { content: "✓ Expected: "; font-weight: 700; }
+  .check td:first-child { width: 14pt; text-align:center; }
+  .sq { display:inline-block; width:9pt; height:9pt; border:1.3px solid var(--muted); border-radius:2pt; }
+  .small { font-size: 9pt; color: var(--muted); }
+  .step-num { display:inline-flex; width:16pt; height:16pt; border-radius:50%; background:var(--violet); color:#fff; font-size:8.5pt; font-weight:700; align-items:center; justify-content:center; margin-right:4pt; }
+  .avoid { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="page">
+  <div class="cover">
+    <div class="brand">✦ TestPilot AI · CSE4203</div>
+    <h1>Team Demo Guide</h1>
+    <p class="lead">Hands-on examples for every role (Developer, QA Assistant, Team Lead and Administrator), plus a full
+      team walkthrough script and a practice checklist for the Milestone 3 demo.</p>
+    <table style="max-width:150mm">
+      <tr><th>Website</th><td><b>https://def-hats-routines-paste.trycloudflare.com</b><br><span class="small">Temporary link: it works only while the host PC is on with Docker and the tunnel running. A new link is created each time the tunnel restarts. Locally: http://127.0.0.1:8080</span></td></tr>
+      <tr><th>Password (all accounts)</th><td><code>TestPilot#2026</code></td></tr>
+      <tr><th>Sample project</th><td><b>Calculator Demo</b> (already set up)</td></tr>
+    </table>
+    <table style="max-width:150mm">
+      <tr><th>Role</th><th>Email</th><th>Demo name</th></tr>
+      <tr><td><span class="role dev">Developer</span></td><td><code>dev@testpilot.local</code></td><td>Dina Developer</td></tr>
+      <tr><td><span class="role qa">QA Assistant</span></td><td><code>qa@testpilot.local</code></td><td>Qamar QA Assistant</td></tr>
+      <tr><td><span class="role lead-r">Team Lead</span></td><td><code>lead@testpilot.local</code></td><td>Laila Team Lead</td></tr>
+      <tr><td><span class="role adm">Administrator</span></td><td><code>admin@testpilot.local</code></td><td>Adam Admin</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================== PERMISSIONS ============================== -->
+<section class="page">
+  <h2>1 · Who can do what</h2>
+  <p>The website <b>hides</b> buttons a role cannot use, and the server <b>refuses</b> the request anyway (tactic T9). Knowing this table makes it easy to answer "why can't QA approve?" during the demo.</p>
+  <table>
+    <tr><th>Action</th><th>Developer</th><th>QA Assistant</th><th>Team Lead</th><th>Admin</th></tr>
+    <tr><td>View projects, tests, runs, coverage, risks</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td></tr>
+    <tr><td>Create a project</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td></tr>
+    <tr><td>Add a requirement</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+    <tr><td>Generate tests with AI / add or edit tests</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td></tr>
+    <tr><td>Approve or reject a test version</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td></tr>
+    <tr><td>Flag an issue on a test</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td></tr>
+    <tr><td>Run approved tests in the sandbox</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td></tr>
+    <tr><td>Explain a failure with AI</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td></tr>
+    <tr><td>Generate the quality report</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td></tr>
+  </table>
+
+  <h3>Rules to mention while demoing</h3>
+  <ul>
+    <li><b>Only APPROVED tests can run.</b> DRAFT and REJECTED tests have no checkbox (constraint C-04).</li>
+    <li><b>Approval is tied to a version.</b> Editing a test creates v2 and sends it back to DRAFT, so it must be approved again (ADR-005).</li>
+    <li><b>AI output is always labelled</b> ("AI suggestion", "AI-generated"), and the AI never decides pass/fail; pytest does (C-10).</li>
+    <li><b>Tests run in an isolated sandbox</b>: no network, read-only, non-root, memory and CPU limits (QAS-3).</li>
+    <li><b>If the AI service is down</b>, a clear message appears and everything else keeps working (QAS-2).</li>
+  </ul>
+
+  <div class="box tip"><b>Where things are on screen.</b> The <b>left sidebar</b> has New project, project search, your name and role, the light/dark switch and Sign out.
+    Inside a project there are three tabs: <b>Workspace</b> (requirements, tests and the AI box at the bottom), <b>Runs</b> (history) and <b>Quality</b> (coverage, risks and report).
+    When you tick tests, a floating <b>Run selected in sandbox</b> bar appears.</div>
+
+  <div class="box warn"><b>Sign out between roles</b> (icon at the bottom of the sidebar), or use a second browser or a private window, to be logged in as two roles at once.</div>
+</section>
+
+<!-- ============================== DEVELOPER ============================== -->
+<section class="page">
+  <h2><span class="role dev">Developer</span> dev@testpilot.local</h2>
+  <p class="small">The Developer can do everything except generate the quality report.</p>
+
+  <div class="avoid">
+  <h3>Example 1 · Create a project and add a requirement</h3>
+  <ol>
+    <li>Click <b>New project</b> in the sidebar. Name: <code>Shopping Cart</code>, then create it with the send arrow.</li>
+    <li>In the project, click <b>Add requirement</b> and enter:<br>
+      <code>The cart total must apply a 10% discount when the total is 100 or more.</code></li>
+  </ol>
+  <p class="expect">The project appears in the sidebar and the new requirement is listed in the workspace.</p>
+  </div>
+
+  <div class="avoid">
+  <h3>Example 2 · Generate tests with AI</h3>
+  <ol>
+    <li>In the box at the bottom, choose the requirement and tick the types <b>Normal</b>, <b>Boundary</b> and <b>Negative</b>.</li>
+    <li>Paste this as the <i>code under test</i>, then press send (✦ Generate tests with AI):</li>
+  </ol>
+<pre>def cart_total(prices):
+    if any(p &lt; 0 for p in prices):
+        raise ValueError("negative price")
+    total = sum(prices)
+    if total &gt;= 100:
+        total = total * 0.9
+    return round(total, 2)</pre>
+  <p class="expect">New tests appear with the "AI suggestion" label and status DRAFT, and no checkbox to run them yet.</p>
+  </div>
+
+  <div class="avoid">
+  <h3>Example 3 · Review, approve, run and explain</h3>
+  <ol>
+    <li>Click a DRAFT test. Read the code in the editor panel, add a comment (optional) and click <b>Approve v1</b>.</li>
+    <li>Go back to the project, tick the approved test, then click <b>Run selected in sandbox</b>.</li>
+    <li>Watch the stepper: <b>Queued → Running in sandbox → Result</b>. Open <b>Runner evidence</b> to see pytest's output.</li>
+    <li>If a test FAILED, click <b>Explain with AI</b>.</li>
+  </ol>
+  <p class="expect">Pass/fail comes from pytest. The AI explanation appears as a reply bubble labelled as AI-generated, next to the real evidence.</p>
+  </div>
+
+  <div class="box key"><b>Extra point to show:</b> open an approved test, click <b>Edit</b>, change one line and click <b>Save new version</b>. It becomes v2 and DRAFT and loses its checkbox until it is approved again.</div>
+</section>
+
+<!-- ============================== QA ============================== -->
+<section class="page">
+  <h2><span class="role qa">QA Assistant</span> qa@testpilot.local</h2>
+  <p class="small">The QA Assistant can generate, edit, run, explain and flag tests, but cannot approve them or add requirements.</p>
+
+  <div class="avoid">
+  <h3>Example 1 · Generate tests for an existing requirement</h3>
+  <ol>
+    <li>Open <b>Calculator Demo</b> from the sidebar.</li>
+    <li>In the bottom box pick a requirement, paste the code below and press send:</li>
+  </ol>
+<pre>def divide(a, b):
+    return a / b</pre>
+  <p class="expect">DRAFT tests appear. On the test page there is <b>no Approve button</b>: "Only a Developer or Team Lead can approve tests."</p>
+  </div>
+
+  <div class="avoid">
+  <h3>Example 2 · Edit a test (the version rule)</h3>
+  <ol>
+    <li>Open any test, click <b>Edit</b> and change the title or a line of code.</li>
+    <li>Click <b>Save new version</b>.</li>
+  </ol>
+  <p class="expect">The version goes up (v1 → v2) and the status resets to DRAFT. The old approval doesn't carry over to new code.</p>
+  </div>
+
+  <div class="avoid">
+  <h3>Example 3 · Run, explain a failure and flag a test</h3>
+  <ol>
+    <li>In Calculator Demo tick the <b>APPROVED</b> tests, then click <b>Run selected in sandbox</b>.</li>
+    <li>A test such as <code>divide(1, 0)</code> fails with <code>ZeroDivisionError</code>. Click <b>Explain with AI</b>.</li>
+    <li>Open a test you doubt, go to <b>Flag an issue</b>, type <code>Missing a test for negative numbers</code> and click <b>Flag</b>.</li>
+  </ol>
+  <p class="expect">The run shows the real FAILED result, the AI explanation appears as a labelled hypothesis, and "Flag recorded." confirms the flag.</p>
+  </div>
+
+  <div class="box tip"><b>Talking point:</b> QA can prepare tests and run them, but a person with approval rights must check AI-written code before it runs. This is the human-in-the-loop part of the design.</div>
+</section>
+
+<!-- ============================== TEAM LEAD ============================== -->
+<section class="page">
+  <h2><span class="role lead-r">Team Lead</span> lead@testpilot.local</h2>
+  <p class="small">The Team Lead approves tests and owns the quality report, but cannot add requirements, generate tests, edit tests or ask the AI to explain failures.</p>
+
+  <div class="avoid">
+  <h3>Example 1 · Approve or reject the team's tests</h3>
+  <ol>
+    <li>Open <b>Calculator Demo</b> and click a DRAFT test (for example one QA generated).</li>
+    <li>Type a comment such as <code>Looks good</code> and click <b>Approve v1</b>. For a weak test, click <b>Reject</b> instead.</li>
+  </ol>
+  <p class="expect">Approved: the timeline shows "Approved v1, can run". Rejected: "Rejected, cannot run", and the test has no checkbox.</p>
+  </div>
+
+  <div class="avoid">
+  <h3>Example 2 · Run a regression check</h3>
+  <ol>
+    <li>In the Workspace tab tick all the approved tests, then click <b>Run selected in sandbox</b>.</li>
+    <li>When it finishes, open the <b>Runs</b> tab to see this run next to the earlier ones.</li>
+  </ol>
+  <p class="expect">Each run shows its status (PASSED, FAILED or INTERRUPTED) and how many tests passed.</p>
+  </div>
+
+  <div class="avoid">
+  <h3>Example 3 · Generate the quality report</h3>
+  <ol>
+    <li>Open the <b>Quality</b> tab. Check <b>coverage</b> (which requirements have approved tests) and the <b>risks</b> list.</li>
+    <li>Click <b>Generate quality report</b>.</li>
+  </ol>
+  <p class="expect">A report appears with totals, coverage per requirement and the risks list. Only the Team Lead sees this button.</p>
+  </div>
+
+  <div class="box tip"><b>Talking point:</b> the risks come from simple, visible rules (failed tests = HIGH, requirements with no tests = MEDIUM, interrupted runs), so the report is predictable and doesn't depend on the AI.</div>
+</section>
+
+<!-- ============================== ADMIN ============================== -->
+<section class="page">
+  <h2><span class="role adm">Administrator</span> admin@testpilot.local</h2>
+  <p class="small">In this prototype the Administrator has <b>no access to project data</b>. This shows least privilege: each role only gets the access it actually needs.</p>
+
+  <div class="avoid">
+  <h3>Example 1 · Sign in and see the access message</h3>
+  <ol><li>Sign in as admin and look at the Projects page.</li></ol>
+  <p class="expect">A "Not allowed…" message instead of a project list, and no New project button.</p>
+  </div>
+
+  <div class="avoid">
+  <h3>Example 2 · Try to open a project directly</h3>
+  <ol><li>Type <code>/projects/1</code> after the website address and press Enter.</li></ol>
+  <p class="expect">Still blocked. The server itself refuses the request (HTTP 403), so security doesn't depend on hiding buttons.</p>
+  </div>
+
+  <div class="avoid">
+  <h3>Example 3 · Compare two roles side by side</h3>
+  <ol>
+    <li>Open the site as <b>Developer</b> in a normal window and as <b>Admin</b> in a private window.</li>
+    <li>Open the same project link in both.</li>
+  </ol>
+  <p class="expect">Same website, same link: the Developer sees everything and the Admin is refused. The server decides from the role in the login token.</p>
+  </div>
+
+  <div class="box key"><b>If asked "why does Admin have nothing?"</b> User and system administration was out of scope for the prototype (M2), so the role exists but has no project permissions on purpose. It proves that access is denied unless a role is explicitly given it.</div>
+</section>
+
+<!-- ============================== TEAM SCRIPT ============================== -->
+<section class="page">
+  <h2>2 · Full team walkthrough (≈ 10 minutes)</h2>
+  <p>One flow that passes the work between roles, like a real team. Each member drives one part. Fill in the names before practising.</p>
+  <table>
+    <tr><th style="width:22pt">#</th><th style="width:72pt">Role</th><th>What to do</th><th style="width:90pt">Presenter</th></tr>
+    <tr><td><span class="step-num">1</span></td><td><span class="role dev">Developer</span></td><td>Create project <b>Shopping Cart</b> and add the 10% discount requirement (Developer Ex. 1).</td><td></td></tr>
+    <tr><td><span class="step-num">2</span></td><td><span class="role dev">Developer</span></td><td>Paste <code>cart_total</code> and generate Normal, Boundary and Negative tests (Developer Ex. 2). Point out the AI label and DRAFT status.</td><td></td></tr>
+    <tr><td><span class="step-num">3</span></td><td><span class="role qa">QA</span></td><td>Open one AI test, <b>Edit</b> and save v2 → back to DRAFT. Show there is no Approve button. <b>Flag</b> a test.</td><td></td></tr>
+    <tr><td><span class="step-num">4</span></td><td><span class="role lead-r">Team Lead</span></td><td>Approve the good tests and reject one weak one (Team Lead Ex. 1).</td><td></td></tr>
+    <tr><td><span class="step-num">5</span></td><td><span class="role qa">QA</span></td><td>Tick the approved tests and run them in the sandbox. Follow the stepper and open the runner evidence.</td><td></td></tr>
+    <tr><td><span class="step-num">6</span></td><td><span class="role qa">QA</span></td><td>On a failed test click <b>Explain with AI</b>. Stress that pytest decides pass/fail, not the AI.</td><td></td></tr>
+    <tr><td><span class="step-num">7</span></td><td><span class="role lead-r">Team Lead</span></td><td>Open the Quality tab and generate the quality report (Team Lead Ex. 3).</td><td></td></tr>
+    <tr><td><span class="step-num">8</span></td><td><span class="role adm">Admin</span></td><td>Sign in as admin and try <code>/projects/1</code>: access denied (Admin Ex. 2).</td><td></td></tr>
+  </table>
+
+  <h3>Backup plan if something goes wrong live</h3>
+  <ul>
+    <li><b>Website doesn't open:</b> on the host PC check Docker Desktop is running, then restart the tunnel (commands on the last page). The link will change.</li>
+    <li><b>AI generation is slow or shows "AI unavailable":</b> that's QAS-2 working. Say so, then use <b>Add manually</b> or the ready-made tests in Calculator Demo.</li>
+    <li><b>A run stays in QUEUED:</b> the runner workers may be restarting. Wait about 20 s; a lost run ends as INTERRUPTED and is never counted as passed (QAS-7).</li>
+    <li><b>Your own examples behave oddly:</b> switch to <b>Calculator Demo</b>, which is already set up.</li>
+  </ul>
+</section>
+
+<!-- ============================== CHECKLIST ============================== -->
+<section class="page">
+  <h2>3 · Practice checklist</h2>
+  <p>Tick each item once every member has done it at least once.</p>
+  <table class="check">
+    <tr><th></th><th>Item</th><th style="width:110pt">Done by</th></tr>
+    <tr><td><span class="sq"></span></td><td>Everyone can sign in with all four accounts and sign out again</td><td></td></tr>
+    <tr><td><span class="sq"></span></td><td>Created a project and added a requirement (Developer)</td><td></td></tr>
+    <tr><td><span class="sq"></span></td><td>Generated AI tests with pasted code and found the AI label</td><td></td></tr>
+    <tr><td><span class="sq"></span></td><td>Edited a test and saw it become v2 / DRAFT</td><td></td></tr>
+    <tr><td><span class="sq"></span></td><td>Approved one test and rejected another (Team Lead)</td><td></td></tr>
+    <tr><td><span class="sq"></span></td><td>Ran approved tests and read the runner evidence</td><td></td></tr>
+    <tr><td><span class="sq"></span></td><td>Got a FAILED test explained by the AI</td><td></td></tr>
+    <tr><td><span class="sq"></span></td><td>Flagged an issue on a test</td><td></td></tr>
+    <tr><td><span class="sq"></span></td><td>Generated the quality report (Team Lead)</td><td></td></tr>
+    <tr><td><span class="sq"></span></td><td>Showed that Admin is refused, even with a direct link</td><td></td></tr>
+    <tr><td><span class="sq"></span></td><td>Switched light/dark theme and used the site on a phone</td><td></td></tr>
+    <tr><td><span class="sq"></span></td><td>Each presenter can explain one quality attribute (QAS-2, 3, 5 or 7) in one sentence</td><td></td></tr>
+  </table>
+
+  <h3>One-sentence answers to likely questions</h3>
+  <table>
+    <tr><th style="width:40%">Question</th><th>Answer</th></tr>
+    <tr><td>Can the AI make a test pass?</td><td>No. Results come only from pytest's own report inside the sandbox; the AI only suggests and explains.</td></tr>
+    <tr><td>What stops malicious test code?</td><td>Each run gets a fresh container with no network, a read-only file system, a non-root user, all capabilities dropped and memory/CPU/process limits.</td></tr>
+    <tr><td>What if the AI provider is down?</td><td>A circuit breaker fails fast with a clear message; projects, approvals and runs keep working.</td></tr>
+    <tr><td>What if a runner crashes mid-run?</td><td>The heartbeat watchdog marks the run INTERRUPTED (RUNNER_LOST); nothing is recorded as passed.</td></tr>
+    <tr><td>Why is the run queued instead of instant?</td><td>RabbitMQ decouples the web request from execution so many runs can wait safely and workers scale out.</td></tr>
+  </table>
+
+  <h3>For the person hosting the website (PowerShell)</h3>
+<pre>docker rm -f testpilot-tunnel
+docker run -d --name testpilot-tunnel --network testpilot_edge cloudflare/cloudflared:latest tunnel --no-autoupdate --url http://web-ui:80
+docker logs testpilot-tunnel      # look for the new https://….trycloudflare.com link</pre>
+</section>
+
+</body>
+</html>
