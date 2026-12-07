@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TestPilot AI — Milestone 4: Quality Attribute Utility Tree</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 17mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font: 10pt/1.45 "Segoe UI", Calibri, Arial, sans-serif; color: #1f2430; margin: 0; }
+  h1 { font-size: 16pt; color: #1f3a8a; margin: 0 0 4pt; }
+  h2 { font-size: 13pt; color: #1f3a8a; margin: 12pt 0 4pt; }
+  h3 { font-size: 11pt; margin: 10pt 0 3pt; }
+  p { margin: 0 0 6pt; }
+  ol, ul { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  code { font-family: Consolas, monospace; font-size: 8.5pt; background: #f1f3f9; padding: 0 2pt; border-radius: 2pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
+  th, td { border: 1px solid #c9cfdd; padding: 3pt 4pt; text-align: left; vertical-align: top; }
+  th { background: #e8ecf7; }
+  tr { break-inside: avoid; }
+  .hh { color: #c62828; font-weight: 700; } .hm { color: #d98c00; font-weight: 700; } .lo { color: #555; }
+  .fig { text-align: center; } .fig img { width: 100%; max-width: 172mm; }
+  .page { page-break-after: always; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <h1>Utility tree</h1>
+  <p>Red ratings are the five (H,H) leaves; amber ones are (H,M) or (M,H). Every leaf ID matches a row in the ranked table below.</p>
+  <div class="fig"><img src="img/utility_tree.png" alt="TestPilot AI utility tree: 10 attributes, 25 scenarios"></div>
+  <p style="text-align:center;font-size:9pt;color:#4b5470">TestPilot AI utility tree · 10 attributes, 25 scenarios</p>
+</section>
+
+<section>
+  <h1>Prioritised scenarios</h1>
+  <p>Ranked highest first. "Binds to" names the contract, module or constraint that must deliver the response — that's where each scenario
+    gets implemented and where its test should point.</p>
+  <table>
+    <tr><th style="width:3%">#</th><th style="width:6%">ID</th><th style="width:33%">Scenario (stimulus → response)</th><th style="width:27%">Response measure</th><th style="width:5%">(I,R)</th><th>Binds to</th></tr>
+    <tr><td>1</td><td>SEC-1</td><td>An approved (possibly AI-written) test tries to open a socket, write outside its work directory or gain root → the sandbox runs with <code>network_mode=none</code>, non-root user <code>sandbox</code>, read-only root FS with only the per-run <code>/work</code> volume and a tmpfs <code>/tmp</code> writable; the host is untouched</td><td>0 outbound connections, 0 writes outside <code>/work</code> and <code>/tmp</code>, 0 root processes across the QAS-3 security suite</td><td class="hh">H,H</td><td><code>runner-worker/worker/sandbox.py</code>, <code>sandbox-image/</code>; ASR-1, ADR-003</td></tr>
+    <tr><td>2</td><td>SEC-2</td><td>A test runs an infinite loop, allocates unbounded memory or forks repeatedly → the worker kills the sandbox at its limits and reports <code>TIMEOUT</code> / <code>RESOURCE_LIMIT</code></td><td>Killed at 30 s / 256 MB / 1 CPU (defaults); execution INTERRUPTED; concurrent runs unaffected (AC-3.4)</td><td class="hh">H,H</td><td><code>ExecutionRequested.limits</code>, <code>sandbox.py</code>, <code>RUN_*</code> in <code>.env</code></td></tr>
+    <tr><td>3</td><td>INT-1</td><td>A Runner Worker dies mid-run and heartbeats stop → the watchdog moves the execution to INTERRUPTED / <code>RUNNER_LOST</code></td><td>Detected ≤ 20 s after the last heartbeat (3 × 5 s window + ≤ 5 s sweep; measured 13.5–19.8 s in M3); 0 such executions ever reach PASSED (QAS-7, AC-3.3)</td><td class="hh">H,H</td><td><code>orchestrator/watchdog.py</code>, <code>ExecutionHeartbeat</code> schema, <code>ix_execution_running</code></td></tr>
+    <tr><td>4</td><td>INT-2</td><td><code>ExecutionFinished</code> says COMPLETED but the JUnit XML is missing, unparseable, has mismatched counts or lacks a requested test → INTERRUPTED / <code>INVALID_REPORT</code>, missing tests NOT_RUN</td><td>0 false PASSED across fault-injection cases; DB rejects PASSED/FAILED without COMPLETED (<code>ck_pass_fail_needs_completed</code>)</td><td class="hh">H,H</td><td><code>orchestrator/report_validator.py</code>, <code>state_machine.py</code>, <code>db/schema.sql</code></td></tr>
+    <tr><td>5</td><td>AV-1</td><td>The LLM provider is down or slow, or the AI service is stopped, during "Generate tests" → Core returns <code>503 AI_UNAVAILABLE</code>; the breaker opens after 5 consecutive failures for 30 s and fails fast; projects, requirements, stored tests, manual test entry and runs keep working</td><td>100% of non-AI endpoints succeed during the outage (AC-2.3, QAS-2); with the breaker open, calls are rejected without waiting for the 60 s Core timeout (ADR-016)</td><td class="hh">H,H</td><td><code>integration/ai_client.py</code>, <code>ai-service/app/resilience.py</code>, I2 errors 502/503/504</td></tr>
+    <tr><td>6</td><td>SEC-3</td><td>A user submits <code>POST /api/executions</code> containing a DRAFT or REJECTED test → <code>409 TEST_NOT_APPROVED</code>; the approval check and the insert run in one transaction</td><td>0 executions ever contain an unapproved test (AC-3.2); all approval-negative tests pass (QAS-7)</td><td class="hm">H,M</td><td><code>execution_repository.create_execution_if_approved</code>, I1 <code>/executions</code></td></tr>
+    <tr><td>7</td><td>SEC-4</td><td>A reviewer approves v2 after someone saved v3, or an approved test is edited → <code>409 VERSION_CONFLICT</code>; the edit resets status to DRAFT</td><td>The executed file <code>test_tc_&lt;id&gt;_v&lt;version&gt;.py</code> always matches a TEST_APPROVAL row for that exact version (AC-2.2)</td><td class="hm">H,M</td><td><code>ApprovalDecision.version</code>, <code>test_case_service.py</code>; ADR-005</td></tr>
+    <tr><td>8</td><td>SEC-5</td><td>A QA Assistant calls approve, a non-member requests another project's test/report/execution by ID, or a token is expired → <code>403 FORBIDDEN</code> / <code>401 TOKEN_EXPIRED</code></td><td>Every cell of the role matrix (doc 03 §3) has an automated test; 0 cross-project reads</td><td class="hm">H,M</td><td><code>api/deps/auth.py</code>, <code>services/_access.require_member</code> (ADR-011); JWT HS256, 60 min</td></tr>
+    <tr><td>9</td><td>INT-3</td><td>The broker redelivers <code>ExecutionFinished</code>, or a late heartbeat/finish arrives for a terminal execution → logged, acked, ignored</td><td>Terminal status never changes; one <code>processed_message</code> row per messageId</td><td class="hm">H,M</td><td><code>api/listeners/execution_events.py</code>, <code>processed_message</code> table</td></tr>
+    <tr><td>10</td><td>SEC-6</td><td>A user pastes code that contains an API key or password into <code>codeUnderTest</code> → the AI service redacts it before the provider call</td><td>0 known-secret patterns in captured outbound LLM payloads; <code>redactions</code> &gt; 0 in the response</td><td class="hm">H,M</td><td>AI service redaction pipeline (P5), <code>/v1/test-suggestions</code></td></tr>
+    <tr><td>11</td><td>AV-2</td><td>RabbitMQ is down when a user clicks Run → <code>503 QUEUE_UNAVAILABLE</code> and the DB transaction rolls back</td><td>0 orphan QUEUED rows after the fault</td><td class="hm">H,M</td><td><code>integration/job_publisher.py</code> (publisher confirms)</td></tr>
+    <tr><td>12</td><td>AV-3</td><td>The Core Backend restarts while workers finish runs → events wait in durable <code>execution.events</code> (acked only after DB commit) and are processed on restart</td><td>0 lost results; every execution reaches exactly one terminal state</td><td class="hm">H,M</td><td>Durable queues, <code>delivery_mode=2</code>, ack-after-commit</td></tr>
+    <tr><td>13</td><td>DEP-1</td><td>A grader clones the repo on Windows, macOS or Linux and runs <code>docker compose up --build</code> → all services become healthy and UC-1…UC-3 work</td><td>One command after copying <code>.env</code>; all healthchecks green; no manual image build</td><td class="hm">H,M</td><td><code>docker-compose.yml</code>, <code>sandbox-image</code> build service, <code>docker.sock</code> mount</td></tr>
+    <tr><td>14</td><td>SEC-7</td><td>An attacker gets code execution inside a Runner Worker (e.g. after a sandbox escape) → blast radius stays limited</td><td>Worker holds no DB credentials (already true); no sandbox ever mounts the socket; socket access narrowed (proposed)</td><td class="hm">M,H</td><td><code>runner-worker</code> volumes in compose; risk R-009</td></tr>
+    <tr><td>15</td><td>INT-4</td><td>A developer makes a non-orchestrator service import <code>execution_repository</code>, or an adapter import <code>sqlalchemy</code> → the architecture check fails</td><td><code>lint-imports</code> and the 17 architecture rules pass before every merge; 0 violations merged (run by hand today; a CI pipeline is planned, TD-3)</td><td class="lo">H,L</td><td><code>core-backend/.importlinter</code>, <code>tests/architecture</code></td></tr>
+    <tr><td>16</td><td>MOD-1</td><td>The team switches to a different hosted LLM (OI-003 was settled by ADR-015: mock by default, Claude adapter implemented) → a new adapter implements <code>LLMProvider</code> and <code>LLM_PROVIDER</code> is switched</td><td>Changes confined to <code>ai-service/app/providers</code> + <code>.env</code>; 0 lines changed in core-backend or contracts; ≤ 1 person-day (proposed)</td><td class="lo">H,L</td><td><code>providers/base.py</code>; ASR-5</td></tr>
+    <tr><td>17</td><td>AUD-1</td><td>A Team Lead asks why a run FAILED and who approved the test → per-test results, evidence (stdout, stderr, JUnit, runner log) and the approval for that exact version are retrievable</td><td>100% of terminal runs have a <code>termination_reason</code> and ≥ 1 evidence row; logs over 64 KB flagged truncated</td><td class="lo">H,L</td><td><code>execution_evidence</code>, <code>test_approval</code>, <code>/executions/{id}/logs</code></td></tr>
+    <tr><td>18</td><td>SCL-1</td><td>A burst of runs arrives with 2 workers → the queue absorbs it; <code>--scale runner-worker=N</code> adds consumers</td><td>0 lost jobs; QAS-5: 100 runs in 1 min, ≥ 95 % start within 30 s (measured 100/100, p95 12.8 s with 2 workers); throughput rises roughly with N up to the host's CPU</td><td class="lo">M,M</td><td><code>execution.requests</code>, prefetch 1, competing consumers</td></tr>
+    <tr><td>19</td><td>PERF-2</td><td>A worker publishes <code>ExecutionFinished</code> → the UI shows the terminal status</td><td>≤ 3 s at p95 from publish to display (proposed; 2 s polling + processing)</td><td class="lo">M,M</td><td><code>GET /executions/{id}</code>, polling (A-05)</td></tr>
+    <tr><td>20</td><td>TST-1</td><td>A tester reproduces QAS-2 / QAS-7 → stop the AI service, kill a worker, corrupt a report</td><td>Each fault scenario is scripted in <code>evidence/</code> and repeatable with one command</td><td class="lo">M,M</td><td><code>evidence/</code>, <code>scripts/</code></td></tr>
+    <tr><td>21</td><td>PERF-1</td><td>A user opens a project's latest executions → an indexed, paginated query</td><td>QAS-1: p95 ≤ 500 ms, p99 ≤ 1 s at 200 users; page size ≤ 100. Measured in M3: p95 1.37 s, p99 2.07 s — not met (risk AR-1)</td><td class="lo">M,L</td><td><code>results_repository.py</code>, <code>ix_execution_project_created</code></td></tr>
+    <tr><td>22</td><td>TST-2</td><td>CI runs AI-path tests with no network → the mock provider answers deterministically</td><td>Same input gives the same suggestions; 0 network calls</td><td class="lo">M,L</td><td><code>providers/mock_provider.py</code>, <code>LLM_PROVIDER=mock</code></td></tr>
+    <tr><td>23</td><td>USE-1</td><td>A user sees AI suggestions, an AI explanation, or an AI outage → output is labelled AI-generated / hypothesis; outages show a clear message and the manual-entry path</td><td>100% of AI items labelled (AC-2.1, C-10)</td><td class="lo">M,L</td><td><code>web-ui</code>, <code>Explanation.aiGenerated</code>, <code>TestCase.source</code></td></tr>
+    <tr><td>24</td><td>OBS-1</td><td>Any non-2xx response → an <code>ErrorResponse</code> whose <code>correlationId</code> can be followed across Core and AI service logs</td><td>100% of error bodies carry a <code>correlationId</code></td><td class="lo">M,L</td><td><code>ErrorResponse</code> schema (I1, I2)</td></tr>
+    <tr><td>25</td><td>MOD-2</td><td>Add JUnit/Java support (out of scope per ADR-007)</td><td>Today touches DB CHECKs, enums, the sandbox image, the report validator and the test-file naming across 3 containers — record as a known cost, defer</td><td class="lo">L,H</td><td><code>db/schema.sql</code> CHECKs, ADR-007</td></tr>
+  </table>
+</section>
+
+<section>
+  <h1 style="margin-top:12pt">Risks, sensitivity points and tradeoffs</h1>
+  <h3>Risks found in the interfaces</h3>
+  <ol>
+    <li><b>Timeout chain (AV-1) — resolved, with one residual.</b> An earlier draft had Core → AI waiting 10 s with 2 retries while AI → LLM
+      waited 20 s, so a slow but healthy LLM would fail on the Core side, fire extra paid calls and trip the breaker. ADR-016 fixed the
+      hierarchy: Core waits 60 s with no retry, and the AI service gives up after 25 s × 2 attempts = 50 s, so the AI service always answers
+      first. Residual: the values live in <code>.env.example</code>; the code's built-in defaults are still 10 s / 2 retries, so a missing
+      <code>.env</code> key brings the mismatch back. Fix: make the code defaults match ADR-016 (TD-5).</li>
+    <li><b>Publish/commit dual write (threatens SEC-3, INT-1).</b> UC-3 inserts the QUEUED row and publishes <code>ExecutionRequested</code>
+      inside one transaction. If the publish is confirmed but the commit then fails, a worker runs tests that have no execution row, and its
+      events arrive for an unknown ID. Fix: a transactional outbox, or publish after commit with a sweeper for unpublished rows.</li>
+    <li><b>Executions can stay QUEUED forever (threatens "exactly one terminal state").</b> The watchdog only covers RUNNING runs. A request
+      dead-lettered to <code>execution.requests.dlq</code>, or no live workers, leaves the row QUEUED indefinitely. Fix: a QUEUED timeout that
+      moves the run to INTERRUPTED.</li>
+    <li><b>Authorization on ID-addressed endpoints (SEC-5) — enforced, with one residual.</b> <code>GET /tests/{id}</code>,
+      <code>/reports/{id}</code>, <code>/executions/{id}</code> and <code>/executions/{id}/logs</code> load the resource and then check project
+      membership in the business layer (<code>require_member</code>, ADR-011): unknown IDs return <code>404</code>, non-members <code>403</code>.
+      Residual: test and report IDs are sequential integers, so the 403/404 difference tells a non-member which IDs exist, and the OpenAPI
+      contract does not list <code>403</code> for these endpoints. Fix: document <code>403</code> in the contract, or return <code>404</code>
+      to non-members as well.</li>
+    <li><b>Docker socket in the worker (SEC-7, R-009).</b> Whoever controls the worker controls the host's Docker daemon. Options: rootless
+      Docker, or a socket proxy that only allows create/start/kill of the sandbox image.</li>
+    <li><b>Redelivered job after RUNNER_LOST.</b> The worker acks only after publishing <code>ExecutionFinished</code>, so a dead worker's
+      request is redelivered and a second worker re-runs tests for an execution that is already INTERRUPTED. Results are safely ignored
+      (INT-3), but capacity is wasted (SCL-1).</li>
+    <li><b>RabbitMQ management UI on host port 15672.</b> Fine for the demo and evidence, but shouldn't ship.</li>
+  </ol>
+
+  <h3>Sensitivity points</h3>
+  <ul>
+    <li><b>Heartbeat interval × missed count (5 s × 3):</b> shorter detects lost runners sooner (INT-1) but risks false RUNNER_LOST when the
+      broker is busy (SCL-1).</li>
+    <li><b>Breaker threshold and reset (5 failures, 30 s):</b> sets how fast AV-1 fails fast versus how long AI stays off after recovery.</li>
+    <li><b>Sandbox limits (30 s, 1 CPU, 256 MB):</b> tighter strengthens SEC-2 but interrupts legitimately slow tests and changes how many runs
+      fit on a host (SCL-1).</li>
+    <li><b>Evidence cap (64 KB):</b> completeness for AUD-1 versus database and message size.</li>
+    <li><b>Polling interval (2 s):</b> PERF-2 versus backend load as users grow.</li>
+  </ul>
+
+  <h3>Tradeoffs</h3>
+  <ul>
+    <li><b>Security vs. performance/scalability:</b> a fresh container per run (SEC-1) adds start-up time to every execution and caps runs per
+      host (PERF-2, SCL-1).</li>
+    <li><b>Integrity vs. perceived availability:</b> anything ambiguous becomes INTERRUPTED rather than a result (INT-1, INT-2). Users see more
+      interrupted runs but never a false pass — the explicit choice in ADR-006.</li>
+    <li><b>Human-in-the-loop vs. usability:</b> version-bound approval (SEC-3, SEC-4) means every edit needs re-approval.</li>
+    <li><b>Simplicity vs. modifiability:</b> one language (ADR-007) keeps the validator and sandbox simple but makes MOD-2 expensive.</li>
+  </ul>
+</section>
+
+</body>
+</html>

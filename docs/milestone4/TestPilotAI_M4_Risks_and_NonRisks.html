@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TestPilot AI — Milestone 4: Risks and Non-risks</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.3pt/1.5 "Segoe UI", Calibri, Arial, sans-serif; color: #1f2430; margin: 0; }
+  h1 { font-size: 17pt; color: #1f3a8a; margin: 0 0 6pt; border-bottom: 2px solid #1f3a8a; padding-bottom: 4pt; }
+  h2 { font-size: 13pt; color: #1f3a8a; margin: 14pt 0 5pt; }
+  h3 { font-size: 11pt; margin: 10pt 0 3pt; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f3f9; padding: 0 2pt; border-radius: 2pt; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 9pt; font-size: 9pt; }
+  th, td { border: 1px solid #c9cfdd; padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #e8ecf7; }
+  td.k { background: #f4f6fb; font-weight: 600; width: 20%; }
+  tr { break-inside: avoid; }
+  .title { text-align: center; padding-top: 34mm; }
+  .title .big { font-size: 26pt; font-weight: 700; color: #1f3a8a; }
+  .title .sub { font-size: 15pt; margin: 6pt 0 2pt; }
+  .title .sub2 { font-size: 12pt; color: #4b5470; margin-bottom: 22pt; }
+  .meta { width: 84%; margin: 0 auto; font-size: 10pt; }
+  .page { page-break-after: always; }
+  .hdr { font-size: 8.5pt; color: #6b7390; border-bottom: 1px solid #d5dae6; padding-bottom: 2pt; margin-bottom: 8pt; }
+  .fig { text-align: center; margin: 4pt 0 2pt; } .fig img { width: 92%; }
+  .cap { text-align: center; font-size: 8.8pt; color: #4b5470; margin-bottom: 8pt; }
+  .avoid { break-inside: avoid; }
+  .Hi { color: #9b1c1c; font-weight: 700; } .Me { color: #8a5300; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <div class="title">
+    <div class="big">TestPilot AI</div>
+    <div class="sub">Milestone 4 — Architecture Evaluation</div>
+    <div class="sub2">ATAM Evaluation: Risks and Non-risks</div>
+    <table class="meta">
+      <tr><td class="k">Project title</td><td>TestPilot AI</td></tr>
+      <tr><td class="k">Course</td><td>CSE4203 – Principles of Software Architecture</td></tr>
+      <tr><td class="k">Instructor / TA</td><td>Dr. Nada Mahmoud Hassan / Eng. Mohamed Fareh</td></tr>
+      <tr><td class="k">Milestone</td><td>Milestone 4 – Architecture Evaluation</td></tr>
+      <tr><td class="k">Team name</td><td>TestPilot Team</td></tr>
+      <tr><td class="k">Prepared by</td><td>Nada Mohamed Awad (Member 3)</td></tr>
+      <tr><td class="k">Student ID</td><td>231006982</td></tr>
+      <tr><td class="k">Contribution</td><td>Member 3 – Risks and Non-risks (ATAM)</td></tr>
+      <tr><td class="k">Date</td><td>28 November 2026</td></tr>
+    </table>
+    <table class="meta" style="margin-top:14pt">
+      <tr><th>Member</th><th>Section in the SAD</th><th>Deliverables</th></tr>
+      <tr><td>Member 3 – Nada Mohamed Awad</td><td>Risks and Non-risks</td><td>Method, five rated risks with evidence and mitigations, seven non-risks with assumptions, risk matrix, risk themes, status of the Milestone 2 risk register</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="hdr">TestPilot AI | Milestone 4 – Risks and Non-risks</div>
+  <h1>Risks and Non-risks</h1>
+  <p>This section is the risks and non-risks part of the lightweight ATAM evaluation of the final TestPilot AI architecture. It identifies
+    <b>five risks</b> and <b>seven non-risks</b>, more than the three of each that Milestone 4 requires.</p>
+  <p><b>Main result.</b> The core design promises are backed by measured evidence from Milestone 3 and are non-risks:</p>
+  <ul>
+    <li>isolation of untrusted code (QAS-3);</li>
+    <li>execution and evidence integrity (QAS-7);</li>
+    <li>outage tolerance of the AI provider (QAS-2);</li>
+    <li>queued concurrent execution (QAS-5).</li>
+  </ul>
+  <p>The highest risks are elsewhere:</p>
+  <ul>
+    <li>the capacity of the single, synchronous Core Backend (QAS-1 was not met);</li>
+    <li>an AI provider that hangs rather than fails, which was never injected and could exhaust the backend's admission slots;</li>
+    <li>the way the prototype is exposed for the demo.</li>
+  </ul>
+  <p><b>Terms</b> (Bass, Clements and Kazman, ch. 21).</p>
+  <ul>
+    <li>A <b>risk</b> is an architecturally important decision, or a missing one, that may lead to an undesirable outcome for a quality attribute scenario.</li>
+    <li>A <b>non-risk</b> is a decision judged appropriate. It always rests on stated assumptions; if an assumption stops holding, the non-risk can become a risk.</li>
+  </ul>
+  <p>Sensitivity points and trade-off points are analysed in the companion section of this evaluation; they are referenced here only where a
+    risk depends on one.</p>
+
+  <h2>1. Method</h2>
+  <ol>
+    <li><b>Inputs.</b> The scenarios and ASRs of Milestone 1 (QAS-1 to QAS-7, ASR-1 to ASR-5); the Milestone 2 architecture and ADR-001 to
+      ADR-008; the Milestone 3 prototype, its measured evidence, conformance review and ADR-009 to ADR-018; and the team demo guide, which
+      shows how the system is operated.</li>
+    <li><b>Analysis.</b> For each scenario, every decision that the response depends on was checked by asking:
+      <ul><li>Was the response measured?</li><li>Under which fault or load was it measured, and which were not tested?</li><li>Which assumption does the measured result rely on?</li></ul></li>
+    <li><b>Classification.</b> A decision whose response was measured and met, with assumptions that hold in the current system, is a non-risk.
+      A decision with a measured failure, an untested fault that can plausibly break the scenario, or a known weakness is a risk.</li>
+    <li><b>Rating.</b> Each risk is rated for likelihood and impact on a three-level scale. Priority comes from the matrix in Figure 1:
+      <ul><li>High: high likelihood and medium impact, or medium likelihood and high impact.</li>
+      <li>Medium: low likelihood and high impact, or medium likelihood and medium impact.</li>
+      <li>Low: everything else.</li></ul></li>
+    <li><b>Evidence labels.</b> Each risk states whether it is <i>measured</i> (seen in Milestone 3 data), <i>analysed</i> (follows from the
+      design and configuration but was not tested), or <i>observed</i> (seen in how the system is run).</li>
+  </ol>
+  <p>IDs AR-n (risk) and NR-n (non-risk) are new to this evaluation. Where a risk continues one from the Milestone 2 register (R-001 to
+    R-014), the earlier ID is given.</p>
+
+  <h2>2. Summary of Risks</h2>
+  <table>
+    <tr><th>ID</th><th>Risk</th><th>Scenarios at stake</th><th>Evidence</th><th>Likelihood</th><th>Impact</th><th>Priority</th></tr>
+    <tr><td>AR-1</td><td>One synchronous Core Backend process limits capacity</td><td>QAS-1; evolution scenario</td><td>Measured</td><td>High</td><td>Medium</td><td class="Hi">High</td></tr>
+    <tr><td>AR-2</td><td>A hanging AI provider can occupy all admission slots and block core functions</td><td>QAS-2 (ASR-2)</td><td>Analysed</td><td>Medium</td><td>High</td><td class="Hi">High</td></tr>
+    <tr><td>AR-3</td><td>Public demo tunnel with shared, published passwords</td><td>QAS-3 (ASR-1), C-07</td><td>Observed</td><td>Medium</td><td>High</td><td class="Hi">High</td></tr>
+    <tr><td>AR-4</td><td>Runner Worker holds the Docker socket; sandboxes share the host kernel</td><td>QAS-3 (ASR-1)</td><td>Analysed</td><td>Low</td><td>High</td><td class="Me">Medium</td></tr>
+    <tr><td>AR-5</td><td>Single node for database, broker and backend; their outages are untested</td><td>QAS-2, QAS-5, QAS-7</td><td>Analysed</td><td>Low</td><td>High</td><td class="Me">Medium</td></tr>
+  </table>
+  <div class="fig avoid"><img src="img/risk_matrix.png" alt="Risk matrix of the five risks"></div>
+  <div class="cap">Figure 1 – Risk matrix of the five risks (likelihood × impact)</div>
+
+  <h2>3. Risks in Detail</h2>
+  <div class="avoid">
+  <h3>AR-1 Capacity of the single, synchronous Core Backend (High)</h3>
+  <table>
+    <tr><th style="width:20%">Item</th><th>Content</th></tr>
+    <tr><td class="k">Decision</td><td>One Core Backend process with synchronous request handling (40 worker threads) and a synchronous database session per request (ADR-012, ADR-018). Admission control caps the work in progress at 25 requests and returns <code>503 SERVICE_BUSY</code> after a 5 s wait.</td></tr>
+    <tr><td class="k">Scenario</td><td>QAS-1: p95 ≤ 500 ms and p99 ≤ 1 s with 200 concurrent users. Also the evolution scenario "user base grows tenfold".</td></tr>
+    <tr><td class="k">Evidence (measured)</td><td>QAS-1 is not met: p95 1.37 s and p99 2.07 s with 0.18% errors. The first run showed a deadlock between threads and connections and 96.6% errors before ADR-018 fixed it. One process served about 77 requests/s while the load offered about 140 requests/s. A single request takes only 14–16 ms, so the limit is capacity, not query cost.</td></tr>
+    <tr><td class="k">Why it is a risk</td><td>Admission control protects availability by refusing work, so as the number of users grows, more users receive 503 and latency rises. Every user-facing function passes through this one process.</td></tr>
+    <tr><td class="k">Mitigation / next step</td><td>Run several backend worker processes or replicas behind Nginx; the backend is stateless with JWT, so this needs no design change. Add a short cache for the latest-results page. Repeat QAS-1 with the load generator on a second machine. Related trade-off: admission control favours availability over latency (ADR-018).</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>AR-2 A hanging AI provider can block core functions (High)</h3>
+  <table>
+    <tr><th style="width:20%">Item</th><th>Content</th></tr>
+    <tr><td class="k">Decision</td><td>Core Backend → AI service calls are synchronous, with a timeout hierarchy of 90 s &gt; 60 s &gt; 50 s &gt; 25 s (ADR-016). The circuit breaker opens after 5 failures, and admission control (25 in flight) also covers AI requests.</td></tr>
+    <tr><td class="k">Scenario</td><td>QAS-2: at least 99% of core requests succeed during an AI outage.</td></tr>
+    <tr><td class="k">Evidence (analysed)</td><td>QAS-2 was met (13,493/13,493 core requests), but the outage was produced by stopping the AI container, so every AI call failed in at most 0.08 s. The M3 report itself notes that a provider that hangs until the timeout was not injected. In that case each AI request holds one admission slot and one worker thread for up to 60 s. The breaker only counts a failure when a timeout ends, so a burst of about 25 concurrent generation requests could fill every slot. All other requests would then wait 5 s and receive 503.</td></tr>
+    <tr><td class="k">Why it is a risk</td><td>The design that makes QAS-2 pass for fast failures can fail the same scenario for slow failures. Slow, overloaded LLM APIs are the more common real outage.</td></tr>
+    <tr><td class="k">Mitigation / next step</td><td>(1) Run the QAS-2 experiment in timeout mode. The current harness (<code>evidence/qas2_ai_outage/run.py</code>) can only stop the AI container, so a slow-provider mode must be added first, for example a configurable delay in the mock provider. (2) Add a bulkhead: a separate, small limit on concurrent AI calls that answers <code>AI_UNAVAILABLE</code> at once when full. (3) Let the breaker also open on slow calls. (4) Longer term, make AI generation an asynchronous job, like test execution.</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>AR-3 Public demo exposure with shared, published passwords (High)</h3>
+  <table>
+    <tr><th style="width:20%">Item</th><th>Content</th></tr>
+    <tr><td class="k">Decision</td><td>For the demo, the host PC publishes the Web UI through a public Cloudflare tunnel. All four demo accounts share one password, and the demo guide distributes the link and the password together.</td></tr>
+    <tr><td class="k">Scenario</td><td>QAS-3 / ASR-1 (any user can submit code that runs on the host), C-07 (project data).</td></tr>
+    <tr><td class="k">Evidence (observed)</td><td>Anyone who obtains the link can sign in as a Developer, submit test code and have it executed on the host PC. Sandbox isolation (NR-3) contains the code, but each run still uses CPU, memory and Docker on the host, and the Runner Worker holds the Docker socket (AR-4).</td></tr>
+    <tr><td class="k">Why it is a risk</td><td>It moves the system from "local prototype" to "internet-facing" without the matching controls: credentials are shared, no per-user limit on run requests is documented, and the host is a personal PC.</td></tr>
+    <tr><td class="k">Mitigation / next step</td><td>Open the tunnel only during the demo. Change the demo passwords after sharing, and do not keep the link and password in the same document. Put an access gate in front of the tunnel (for example, tunnel access rules or HTTP basic authentication on Nginx). Add a per-user limit on run requests.</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>AR-4 Privileged Runner Worker and shared host kernel (Medium)</h3>
+  <table>
+    <tr><th style="width:20%">Item</th><th>Content</th></tr>
+    <tr><td class="k">Decision</td><td>The Runner Worker mounts the Docker socket to create sandboxes. Sandboxes are ordinary containers that share the host kernel (ADR-003, ADR-014; M2 risk R-009).</td></tr>
+    <tr><td class="k">Scenario</td><td>QAS-3 / ASR-1: untrusted code is contained.</td></tr>
+    <tr><td class="k">Evidence (analysed)</td><td>QAS-3 was met (13/13 attacks blocked), and the socket is not present inside the sandbox. But control of the Docker socket equals control of the host. Anyone who compromises the worker, for example through a malicious job message, a vulnerable dependency or a leaked broker password, gains the host. Kernel-level container escapes were outside the scope of QAS-3.</td></tr>
+    <tr><td class="k">Why it is a risk</td><td>ASR-1 is rated High/High, and the whole security argument depends on the worker never being compromised.</td></tr>
+    <tr><td class="k">Mitigation / next step</td><td>Put a Docker socket proxy in front of the worker that allows only create, start, wait, logs and kill. Run sandboxes with a stronger runtime (gVisor or Sysbox) or on a separate runner host. Keep the worker image minimal and its broker credentials limited to its own queues.</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>AR-5 Single node for database, broker and backend (Medium)</h3>
+  <table>
+    <tr><th style="width:20%">Item</th><th>Content</th></tr>
+    <tr><td class="k">Decision</td><td>One Docker host runs one PostgreSQL, one RabbitMQ and one Core Backend (ADR-003, ADR-004; M2 risk R-010). Quorum queues on a single broker node add delivery limits and dead-lettering, but not replication.</td></tr>
+    <tr><td class="k">Scenario</td><td>QAS-2 (core stays usable), QAS-5 and QAS-7 (every run reaches a recorded terminal state).</td></tr>
+    <tr><td class="k">Evidence (analysed)</td><td>QAS-2 tested only the AI service failing. No experiment stopped PostgreSQL, RabbitMQ or the Core Backend. ADR-009 defines a broker-down answer and ADR-017 adds restart policies and health checks, but they were verified only at start-up.</td></tr>
+    <tr><td class="k">Why it is a risk</td><td>A host or disk failure loses everything since the last backup, and no backup or restore procedure is defined.</td></tr>
+    <tr><td class="k">Mitigation / next step</td><td>Fault-inject "database down" and "broker down" with the existing harness style, and record what users see. Document backup and restore of the pgdata volume. Replication is future work, accepted for a prototype.</td></tr>
+  </table>
+  </div>
+
+  <h2>4. Non-risks</h2>
+  <p>Each non-risk is a decision whose scenario response was measured and met. The last column states the assumption that keeps it a
+    non-risk; the team should re-check it whenever that part of the system changes.</p>
+  <table>
+    <tr><th style="width:6%">ID</th><th style="width:22%">Decision</th><th style="width:25%">Scenario and evidence</th><th style="width:22%">Why it is a non-risk</th><th>Assumption that must stay true</th></tr>
+    <tr><td>NR-1</td><td>Approval check and execution insert in one database transaction; approval bound to a test version (ADR-005, ADR-009)</td><td>QAS-7 part A: 40/40 unapproved, rejected or edited-after-approval requests refused with 409; 0 executions created</td><td>No ordering of requests can make an unapproved or edited test run, because the check and the insert cannot be separated</td><td>Every run request goes through <code>create_execution_if_approved</code>; guarded by layer contracts and API tests</td></tr>
+    <tr><td>NR-2</td><td>One status writer (Execution Orchestrator) with strict report validation, heartbeat watchdog, state machine and idempotent message handling (ADR-006, ADR-013)</td><td>QAS-7 parts B and C: 10/10 crashed runs INTERRUPTED (detected in 13.5–19.8 s), late results ignored; a fake pass via <code>os._exit(0)</code> became INTERRUPTED / INVALID_REPORT</td><td>"Passed" can only come from a valid runner report; silence, crashes and forged exits all end in a non-passing state</td><td>Only the orchestrator can write status (import-linter contract, database CHECK constraints); the runner and AI service have no database access (17 architecture rules)</td></tr>
+    <tr><td>NR-3</td><td>One short-lived sandbox per run: no network, non-root, read-only file system, CPU/memory/process limits, time limit enforced from outside (ADR-003, ADR-014)</td><td>QAS-3: 13/13 attacks blocked or contained; infinite loop killed at 32.9 s; data of other runs and projects unreachable</td><td>Isolation is a property of the container boundary, not of the test code, so it holds for any user- or AI-written test</td><td>Threats stay at the level of QAS-3 (no kernel exploits); the host kernel and Docker are kept updated; see AR-4 for the worker's privilege</td></tr>
+    <tr><td>NR-4</td><td>AI Assistance Service as a separate container behind timeout, retry, circuit breaker and a degraded mode with manual test entry (ADR-002, P9)</td><td>QAS-2: 13,493/13,493 core requests succeeded in a 30-minute AI outage; 180/180 AI requests answered with an actionable 503 in ≤ 0.08 s; service recovered</td><td>Losing the AI removes only AI features; the human workflow continues</td><td>The AI provider fails fast. A provider that hangs is not covered; that case is risk AR-2</td></tr>
+    <tr><td>NR-5</td><td>Message queue with competing Runner Workers, quorum queues, delivery limit and dead-letter queues (ADR-002, ADR-010)</td><td>QAS-5: 100/100 requests got unique execution IDs and reached a terminal state; all started within 30 s (p95 12.8 s) with 2 workers</td><td>Bursts are absorbed by the queue instead of overloading the backend, and no job can loop for ever</td><td>Sustained load stays below what the workers can handle (about 1.7 runs/s with 2 replicas; more replicas add capacity linearly until the host saturates)</td></tr>
+    <tr><td>NR-6</td><td>Closed layers and boundaries enforced automatically: import-linter contracts, 17 architecture rules, schema-drift and contract tests (P1, T23)</td><td>Conformance review: every M2 container and component maps to code; no boundary or pattern removed; 173 tests pass</td><td>Erosion is caught when it is introduced, not discovered at the end</td><td>The checks are run before every merge and nobody disables a rule to make a build pass. Today they are run by hand, because the repository has no CI pipeline yet (technical debt TD-3); until CI exists, this assumption depends on team discipline</td></tr>
+    <tr><td>NR-7</td><td>Authorization decided on the server from the role in the JWT; least privilege per role (T9)</td><td>End-to-end test: QA Assistant approval refused (403); demo guide: Administrator refused even with a direct link (403)</td><td>Hidden buttons are only convenience; the server enforces every rule</td><td>Every new endpoint uses the same role dependency; the JWT signing key is kept secret</td></tr>
+  </table>
+
+  <h2>5. Risk Themes</h2>
+  <p>ATAM groups related risks into themes and links each theme to the goals it threatens.</p>
+  <table>
+    <tr><th style="width:20%">Theme</th><th style="width:10%">Risks</th><th style="width:22%">Goal threatened</th><th>Message for the team</th></tr>
+    <tr><td>Capacity of the synchronous core</td><td>AR-1, AR-2</td><td>A responsive, usable tool for teams (QAS-1, QAS-2)</td><td>Fast failures are handled well, but slow work (heavy load, slow AI) still competes for the same threads and admission slots. Add capacity and a separate limit for AI calls.</td></tr>
+    <tr><td>Trust boundary around the runner</td><td>AR-3, AR-4</td><td>Safe execution of untrusted code (ASR-1)</td><td>The sandbox is strong. The weak points are around it: how the system is exposed and the privileged worker.</td></tr>
+    <tr><td>Prototype-level operations</td><td>AR-5</td><td>Reliable, traceable results over time (ASR-3)</td><td>Correctness is proven, but durability (backup, failover) is not designed yet. Acceptable for a prototype; required before real use.</td></tr>
+  </table>
+
+  <h2>6. Status of the Milestone 2 Risk Register</h2>
+  <p>The evaluation re-checked each Milestone 2 risk against the Milestone 3 evidence.</p>
+  <table>
+    <tr><th style="width:30%">M2 risk</th><th style="width:22%">Status after Milestone 3</th><th>Basis</th></tr>
+    <tr><td>R-001 AI generates incorrect tests</td><td>Controlled</td><td>Version-bound human approval (NR-1)</td></tr>
+    <tr><td>R-002 Untrusted code causes security problems</td><td>Controlled for tested threats</td><td>QAS-3 met (NR-3); residual risk AR-4</td></tr>
+    <tr><td>R-003 LLM provider unavailable</td><td>Controlled for fast failures</td><td>QAS-2 met (NR-4); slow failures remain open (AR-2)</td></tr>
+    <tr><td>R-004 Private code exposed to the LLM</td><td>Reduced</td><td>Code goes to an external LLM only on opt-in (ADR-015); redaction of nine secret kinds is tested</td></tr>
+    <tr><td>R-006 Misleading quality report</td><td>Controlled</td><td>Transparent rule-based risks (ADR-008) shown with evidence</td></tr>
+    <tr><td>R-009 Docker socket in the Runner Worker</td><td>Open</td><td>Becomes AR-4</td></tr>
+    <tr><td>R-010 Single points of failure</td><td>Open</td><td>Becomes AR-5</td></tr>
+    <tr><td>R-011 Requeued job runs again</td><td>Confirmed, low</td><td>Late results are ignored safely (NR-2); only runner capacity is wasted, so it is not rated as an architectural risk here</td></tr>
+    <tr><td>R-012 Database growth from logs</td><td>Open, low priority</td><td>A retention rule for runner evidence is still to be defined</td></tr>
+    <tr><td>R-013 Numeric targets not validated</td><td>Mostly closed</td><td>QAS-2, 3, 5 and 7 met; QAS-1 not met (AR-1); QAS-4 and QAS-6 protocols prepared but not yet run</td></tr>
+    <tr><td>R-014 Inconsistent names between sections</td><td>Controlled</td><td>Contract tests and the conformance review found no unrecorded differences</td></tr>
+  </table>
+  <p>R-005 (scope growth), R-007 (wrong AI root cause) and R-008 (incomplete coverage) are not architectural risks for this evaluation. They
+    are handled by scope control (C-11), the AI-hypothesis label (C-10) and the coverage view (FR-10).</p>
+
+  <h3>References</h3>
+  <p style="font-size:9pt">[1] L. Bass, P. Clements, and R. Kazman, <i>Software Architecture in Practice</i>, 4th ed. Boston, MA, USA: Addison-Wesley, 2021, ch. 21 (ATAM).<br>
+  [2] R. Kazman, M. Klein, and P. Clements, "ATAM: Method for Architecture Evaluation," Software Engineering Institute, Carnegie Mellon University, Tech. Rep. CMU/SEI-2000-TR-004, 2000.<br>
+  [3] TestPilot AI Team, <i>TestPilot AI – Milestone 1 Consolidated Document</i>, CSE4203, Oct. 2026.<br>
+  [4] TestPilot AI Team, <i>TestPilot AI – Software Architecture Document, Milestone 2</i>, CSE4203, Nov. 2026.<br>
+  [5] TestPilot AI Team, <i>TestPilot AI – Milestone 3: Architectural Prototype</i>, CSE4203, Nov. 2026.<br>
+  [6] TestPilot AI Team, <i>TestPilot AI – Team Demo Guide</i>, CSE4203, Nov. 2026.</p>
+</section>
+
+</body>
+</html>
