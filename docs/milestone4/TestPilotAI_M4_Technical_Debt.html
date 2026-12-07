@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TestPilot AI — Milestone 4: Technical Debt and Next Improvements</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.3pt/1.5 "Segoe UI", Calibri, Arial, sans-serif; color: #1f2430; margin: 0; }
+  h1 { font-size: 17pt; color: #1f3a8a; margin: 0 0 6pt; border-bottom: 2px solid #1f3a8a; padding-bottom: 4pt; }
+  h2 { font-size: 13pt; color: #1f3a8a; margin: 14pt 0 5pt; }
+  h3 { font-size: 11pt; color: #1f2430; margin: 10pt 0 3pt; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: 8.8pt; background: #f1f3f9; padding: 0 2pt; border-radius: 2pt; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 9pt; font-size: 9pt; }
+  th, td { border: 1px solid #c9cfdd; padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #e8ecf7; color: #1f2a4d; }
+  td.k { background: #f4f6fb; font-weight: 600; width: 23%; }
+  .title { text-align: center; padding-top: 34mm; }
+  .title .big { font-size: 26pt; font-weight: 700; color: #1f3a8a; }
+  .title .sub { font-size: 15pt; margin: 6pt 0 2pt; }
+  .title .sub2 { font-size: 12pt; color: #4b5470; margin-bottom: 22pt; }
+  .meta { width: 84%; margin: 0 auto; font-size: 10pt; }
+  .page { page-break-after: always; }
+  .p1 { background: #fde2e1; color: #9b1c1c; font-weight: 700; text-align: center; }
+  .p2 { background: #fdf0d5; color: #8a5300; font-weight: 700; text-align: center; }
+  .p3 { background: #e3f4e8; color: #17603a; font-weight: 700; text-align: center; }
+  .H { color: #9b1c1c; font-weight: 700; } .M { color: #8a5300; font-weight: 700; } .L { color: #17603a; font-weight: 700; }
+  .note { border-left: 3px solid #1f3a8a; background: #f4f6fb; padding: 5pt 8pt; margin: 6pt 0 9pt; font-size: 9.6pt; }
+  .fig { text-align: center; margin: 4pt 0 2pt; }
+  .cap { text-align: center; font-size: 8.8pt; color: #4b5470; margin-bottom: 8pt; }
+  .avoid { break-inside: avoid; }
+  .hdr { font-size: 8.5pt; color: #6b7390; border-bottom: 1px solid #d5dae6; padding-bottom: 2pt; margin-bottom: 8pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================== TITLE ============================== -->
+<section class="page">
+  <div class="title">
+    <div class="big">TestPilot AI</div>
+    <div class="sub">Milestone 4 — Architecture Evaluation</div>
+    <div class="sub2">ATAM Evaluation: Technical Debt and Prioritized Next Improvements</div>
+    <table class="meta">
+      <tr><td class="k">Project title</td><td>TestPilot AI</td></tr>
+      <tr><td class="k">Course</td><td>CSE4203 – Principles of Software Architecture</td></tr>
+      <tr><td class="k">Instructor / TA</td><td>Dr. Nada Mahmoud Hassan / Eng. Mohamed Fareh</td></tr>
+      <tr><td class="k">Milestone</td><td>Milestone 4 – Architecture Evaluation</td></tr>
+      <tr><td class="k">Team name</td><td>TestPilot Team</td></tr>
+      <tr><td class="k">Prepared by</td><td>Marwan Mohamed Ahmed (El Shamy) (Member 1)</td></tr>
+      <tr><td class="k">Student ID</td><td>231006417</td></tr>
+      <tr><td class="k">Contribution</td><td>Member 1 – Technical debt and prioritized list of next improvements</td></tr>
+      <tr><td class="k">Date</td><td>7 December 2026</td></tr>
+    </table>
+    <table class="meta" style="margin-top:14pt">
+      <tr><th>Member</th><th>Section in the SAD</th><th>Deliverables</th></tr>
+      <tr><td>Member 1 – Marwan Mohamed</td><td>Technical Debt and Next Improvements</td><td>Method and rating scale, thirteen debt items verified against the code, debt map, item details with repayment, prioritized three-wave improvement plan with effort</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================== INTRO + METHOD ============================== -->
+<section>
+  <div class="hdr">TestPilot AI | Milestone 4 – Technical Debt and Next Improvements</div>
+  <h1>Technical Debt and Prioritized Next Improvements</h1>
+  <p>This section completes the lightweight ATAM evaluation of the final TestPilot AI architecture. The utility tree
+    (Member 2) ranks the scenarios, and the risks and non-risks (Member 3) judge the architectural decisions. This section
+    lists the <b>technical debt</b> that sits behind those risks and the order in which the team would repay it.</p>
+
+  <p><b>Main result.</b> Thirteen debt items were found and each was checked against the code of the Milestone 3 prototype.</p>
+  <ul>
+    <li><b>Four</b> threaten top-ranked scenarios and are cheap to repay (≤ 2 person-days each). They form the first wave of improvements.</li>
+    <li>The most expensive debt comes from two decisions made for speed of delivery: the <b>synchronous Core Backend</b> and the
+      <b>synchronous AI call path</b>. They explain the only quality target the prototype did not meet (QAS-1) and the highest untested risk (AR-2).</li>
+    <li>Two items are <b>deliberate and accepted</b> for a prototype: one language only (ADR-007) and a single node without replication.
+      They are recorded so that their cost is known if the scope changes.</li>
+    <li>Repaying the first two waves costs about <b>11–16 person-days</b>, roughly one week for a five-person team.</li>
+  </ul>
+
+  <p><b>Terms.</b> <i>Technical debt</i> is a shortcut in design, code, tests or operations that makes the system work today
+    but makes later change or a quality attribute more expensive. Following the usual metaphor:</p>
+  <ul>
+    <li>the <b>principal</b> is the effort needed to repay the debt (estimated here in person-days, pd);</li>
+    <li>the <b>interest</b> is the cost paid while the debt stays: a scenario that is weaker, a risk that stays open, or extra work for every later change.</li>
+  </ul>
+
+  <h2>1. Method</h2>
+  <ol>
+    <li><b>Sources.</b> Deviations recorded in the Milestone 3 conformance review; quality attribute results that were not met or not
+      tested (M3 §2); the interface risks and sensitivity points in the utility-tree section; the risks AR-1 to AR-5; the Milestone 2
+      risk register (R-001 to R-014); and a review of the code.</li>
+    <li><b>Verification.</b> Each candidate was confirmed in the repository (file and setting named in §3). Items that are already
+      fixed in the prototype were dropped (see the note at the end of §3).</li>
+    <li><b>Classification.</b> Each item has a type: <i>architecture</i>, <i>design</i>, <i>configuration</i>, <i>test</i>
+      or <i>operations</i>. It is either <i>deliberate</i> (a choice made knowingly, usually in an ADR) or <i>inadvertent</i> (found later).</li>
+    <li><b>Rating.</b> Interest: <span class="H">High</span> if a top-10 scenario of the utility tree or a High risk is affected,
+      <span class="M">Medium</span> for other ranked scenarios or Medium risks, <span class="L">Low</span> otherwise.
+      Principal: estimated effort including tests and documentation.</li>
+    <li><b>Priority.</b> Interest compared with principal:
+      <b>P1</b> = high interest and small principal (repay now);
+      <b>P2</b> = high interest but larger principal, or medium interest (repay next);
+      <b>P3</b> = low interest, or deliberate debt kept until the scope changes.</li>
+  </ol>
+  <p class="note">Scenario IDs (SEC-1, AV-1, INT-1, PERF-1 …) are those of the utility tree; risk IDs AR-n and NR-n are those of the
+    risks and non-risks section; TD-n is new to this section.</p>
+</section>
+
+<!-- ============================== SUMMARY TABLE ============================== -->
+<section>
+  <h2>2. Summary of Technical Debt</h2>
+  <table>
+    <tr><th style="width:6%">ID</th><th style="width:27%">Debt</th><th style="width:11%">Type</th><th style="width:19%">Scenarios / risks affected</th><th style="width:9%">Interest</th><th style="width:16%">Principal</th><th style="width:7%">Priority</th></tr>
+    <tr><td>TD-1</td><td>Synchronous request handling in one Core Backend process</td><td>Architecture, deliberate</td><td>PERF-1, PERF-2 · QAS-1 · AR-1</td><td class="H">High</td><td>1–2 pd (replicas); 8–10 pd (async)</td><td class="p1">P1</td></tr>
+    <tr><td>TD-2</td><td>AI calls run synchronously in the request path with no separate limit</td><td>Architecture, deliberate</td><td>AV-1 · QAS-2 · AR-2</td><td class="H">High</td><td>1 pd (bulkhead); 3–4 pd (async job)</td><td class="p1">P1</td></tr>
+    <tr><td>TD-3</td><td>No CI pipeline: architecture rules and tests run only by hand</td><td>Operations, inadvertent</td><td>INT-4, TST-1 · NR-6</td><td class="H">High</td><td>0.5–1 pd</td><td class="p1">P1</td></tr>
+    <tr><td>TD-4</td><td>Executions can stay QUEUED for ever</td><td>Design, inadvertent</td><td>INT-1, SCL-1 · "exactly one terminal state"</td><td class="H">High</td><td>0.5–1 pd</td><td class="p1">P1</td></tr>
+    <tr><td>TD-5</td><td>Unsafe built-in defaults and demo-level exposure</td><td>Configuration, inadvertent</td><td>AV-1, SEC-5 · AR-3</td><td class="M">Medium</td><td>0.5 pd</td><td class="p1">P1</td></tr>
+    <tr><td>TD-6</td><td>Job published before the database commit (dual write)</td><td>Design, inadvertent</td><td>SEC-3, AV-2 · QAS-7</td><td class="M">Medium</td><td>2–3 pd</td><td class="p2">P2</td></tr>
+    <tr><td>TD-7</td><td>Untested scenarios and fault modes</td><td>Test, inadvertent</td><td>MOD-1, USE-1, AV-1 · QAS-4, QAS-6 · AR-2, AR-5</td><td class="M">Medium</td><td>2–3 pd</td><td class="p2">P2</td></tr>
+    <tr><td>TD-8</td><td>Runner Worker holds the host's Docker socket</td><td>Architecture, deliberate</td><td>SEC-7, SEC-1 · AR-4 · R-009</td><td class="M">Medium</td><td>1–2 pd (proxy)</td><td class="p2">P2</td></tr>
+    <tr><td>TD-9</td><td>Single node, no backup or restore procedure</td><td>Operations, deliberate</td><td>AV-3, AUD-1 · AR-5 · R-010</td><td class="M">Medium</td><td>1–2 pd (backup); replication later</td><td class="p2">P2</td></tr>
+    <tr><td>TD-10</td><td>Run status by 2-second polling</td><td>Design, deliberate (A-05)</td><td>PERF-2 · evolution scenario</td><td class="L">Low</td><td>2–3 pd</td><td class="p3">P3</td></tr>
+    <tr><td>TD-11</td><td>Redelivered job re-runs after RUNNER_LOST</td><td>Design, inadvertent</td><td>SCL-1 · R-011</td><td class="L">Low</td><td>1 pd</td><td class="p3">P3</td></tr>
+    <tr><td>TD-12</td><td>Runner evidence kept in PostgreSQL with no retention</td><td>Design, deliberate</td><td>AUD-1 · R-012</td><td class="L">Low</td><td>1–2 pd</td><td class="p3">P3</td></tr>
+    <tr><td>TD-13</td><td>One language (Python + pytest) wired into several containers</td><td>Architecture, deliberate (ADR-007)</td><td>MOD-2</td><td class="L">Low</td><td>6–8 pd</td><td class="p3">P3</td></tr>
+  </table>
+
+  <div class="fig avoid">
+  <svg width="600" height="290" viewBox="0 0 600 290" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+    <rect x="70" y="20" width="250" height="110" fill="#fde2e1"/>
+    <rect x="320" y="20" width="250" height="110" fill="#fdf0d5"/>
+    <rect x="70" y="130" width="250" height="110" fill="#fdf0d5"/>
+    <rect x="320" y="130" width="250" height="110" fill="#e3f4e8"/>
+    <text x="78" y="36" font-weight="700" fill="#9b1c1c">Repay now (P1)</text>
+    <text x="562" y="36" text-anchor="end" font-weight="700" fill="#8a5300">Plan it (P2)</text>
+    <text x="78" y="234" font-weight="700" fill="#8a5300">Quick wins (P2/P3)</text>
+    <text x="562" y="234" text-anchor="end" font-weight="700" fill="#17603a">Keep, record (P3)</text>
+    <line x1="70" y1="240" x2="575" y2="240" stroke="#1f2430"/>
+    <line x1="70" y1="240" x2="70" y2="15" stroke="#1f2430"/>
+    <text x="320" y="262" text-anchor="middle">Principal (effort to repay) →</text>
+    <text x="78" y="256" fill="#4b5470">≤ 1 pd</text>
+    <text x="566" y="256" text-anchor="end" fill="#4b5470">≥ 5 pd</text>
+    <text x="26" y="130" text-anchor="middle" transform="rotate(-90 26 130)">Interest (impact on scenarios) →</text>
+    <g font-weight="700" fill="#fff">
+      <circle cx="115" cy="60" r="14" fill="#1f3a8a"/><text x="115" y="64" text-anchor="middle">3</text>
+      <circle cx="150" cy="80" r="14" fill="#1f3a8a"/><text x="150" y="84" text-anchor="middle">4</text>
+      <circle cx="190" cy="55" r="14" fill="#1f3a8a"/><text x="190" y="59" text-anchor="middle">2</text>
+      <circle cx="245" cy="70" r="14" fill="#1f3a8a"/><text x="245" y="74" text-anchor="middle">1</text>
+      <circle cx="120" cy="140" r="14" fill="#1f3a8a"/><text x="120" y="144" text-anchor="middle">5</text>
+      <circle cx="350" cy="140" r="14" fill="#1f3a8a"/><text x="350" y="144" text-anchor="middle">6</text>
+      <circle cx="300" cy="115" r="14" fill="#1f3a8a"/><text x="300" y="119" text-anchor="middle">7</text>
+      <circle cx="240" cy="150" r="14" fill="#1f3a8a"/><text x="240" y="154" text-anchor="middle">8</text>
+      <circle cx="275" cy="175" r="14" fill="#1f3a8a"/><text x="275" y="179" text-anchor="middle">9</text>
+      <circle cx="380" cy="200" r="15" fill="#5b6b9a"/><text x="380" y="204" text-anchor="middle">10</text>
+      <circle cx="170" cy="210" r="15" fill="#5b6b9a"/><text x="170" y="214" text-anchor="middle">11</text>
+      <circle cx="230" cy="215" r="15" fill="#5b6b9a"/><text x="230" y="219" text-anchor="middle">12</text>
+      <circle cx="510" cy="195" r="15" fill="#5b6b9a"/><text x="510" y="199" text-anchor="middle">13</text>
+    </g>
+  </svg>
+  </div>
+  <div class="cap">Figure 1 – Debt map: each circle is a TD item, placed by interest and principal. TD-1 and TD-2 are placed at their
+    first, cheaper repayment step (replicas, bulkhead).</div>
+</section>
+
+<!-- ============================== DETAILS ============================== -->
+<section>
+  <h2>3. Debt Items in Detail</h2>
+
+  <div class="avoid">
+  <h3>TD-1 Synchronous request handling in one Core Backend process (P1)</h3>
+  <table>
+    <tr><td class="k">Shortcut</td><td>All API handlers are synchronous (<code>def</code>) and use a synchronous SQLAlchemy session, so FastAPI runs them on
+      its fixed pool of 40 worker threads. One Core Backend process serves every user (ADR-012, ADR-018).</td></tr>
+    <tr><td class="k">Why it was taken</td><td>Simpler code and one transaction per request for the approval gate and the orchestrator; the team knew the
+      synchronous stack; pika (synchronous) was chosen for the broker.</td></tr>
+    <tr><td class="k">Interest paid</td><td>QAS-1 not met (p95 1.37 s, p99 2.07 s). The first QAS-1 run deadlocked the backend (threads vs. connections) and
+      needed admission control as a repair. Capacity is about 77 requests/s while each request alone takes only 14–16 ms (AR-1).</td></tr>
+    <tr><td class="k">Repayment</td><td><b>Step 1 (1–2 pd):</b> run several Uvicorn worker processes or <code>--scale core-backend=N</code> behind Nginx. The
+      backend is stateless (JWT), so this needs no design change, only a DB-pool budget per process; then repeat QAS-1 with the
+      load generator on a second machine. <b>Step 2 (8–10 pd, only if Step 1 is not enough):</b> move the read paths to async
+      handlers with an async driver, or add a short cache for the latest-results page.</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>TD-2 Synchronous AI calls in the request path, without a separate limit (P1)</h3>
+  <table>
+    <tr><td class="k">Shortcut</td><td>"Generate tests" and "Explain with AI" call the AI service synchronously inside the user's request
+      (<code>integration/ai_client.py</code>), with a 60 s timeout and no retry (ADR-016). They share the same 25 admission slots and threads
+      as every other request.</td></tr>
+    <tr><td class="k">Why it was taken</td><td>The simplest way to show an AI answer on the same screen; outage tolerance was proven with fast failures.</td></tr>
+    <tr><td class="k">Interest paid</td><td>A provider that hangs (not tested) holds a slot and a thread for up to 60 s per request; about 25 parallel AI
+      requests could block all core functions, which is the opposite of AV-1 (AR-2). The breaker counts a failure only after the timeout ends.</td></tr>
+    <tr><td class="k">Repayment</td><td><b>Step 1 (1 pd):</b> a <i>bulkhead</i>, a separate small semaphore for AI calls (e.g. 5) that answers
+      <code>503 AI_UNAVAILABLE</code> at once when full, and a breaker rule that also opens on slow calls; then run QAS-2 in timeout mode.
+      <b>Step 2 (3–4 pd):</b> make AI generation an asynchronous job, like test execution (202 + polling).</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>TD-3 No CI pipeline (P1)</h3>
+  <table>
+    <tr><td class="k">Shortcut</td><td>The repository has no CI workflow (<code>.github/workflows/</code> does not exist). The import-linter contracts,
+      the 17 architecture rules, schema-drift and contract tests, and about 135 unit and integration tests run only when a member runs them.</td></tr>
+    <tr><td class="k">Why it was taken</td><td>Time: the tests were written during Phases 2–5, and the pipeline was planned but never added.</td></tr>
+    <tr><td class="k">Interest paid</td><td>Non-risk NR-6 assumes the checks "keep running on every merge", and scenario INT-4 expects lint-imports on
+      100 % of pull requests. Neither is enforced today, so architecture erosion can be merged unnoticed.</td></tr>
+    <tr><td class="k">Repayment</td><td><b>0.5–1 pd:</b> one GitHub Actions workflow that runs, per service, the unit tests, <code>lint-imports</code>,
+      <code>tests/architecture</code> and the Web UI type-check and tests; branch protection on <code>main</code>. The end-to-end test can
+      run nightly with Docker Compose.</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>TD-4 Executions can stay QUEUED for ever (P1)</h3>
+  <table>
+    <tr><td class="k">Shortcut</td><td>The watchdog only examines RUNNING executions (<code>active_executions()</code> in
+      <code>execution_repository.py</code>). A QUEUED execution whose job was dead-lettered, or that no worker ever takes, is never moved on.</td></tr>
+    <tr><td class="k">Interest paid</td><td>Breaks the promise that every execution reaches exactly one terminal state (INT-1, QAS-7). The user sees
+      "Waiting for a free runner…" indefinitely and cannot tell a slow queue from a lost job.</td></tr>
+    <tr><td class="k">Repayment</td><td><b>0.5–1 pd:</b> extend the sweep with a queue timeout (e.g. 10 minutes) that sets INTERRUPTED with a new
+      termination reason; record it in an ADR because it extends the enum, the DB CHECK constraint and contract I1.</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>TD-5 Unsafe built-in defaults and demo-level exposure (P1)</h3>
+  <table>
+    <tr><td class="k">Shortcut</td><td>Correct values live only in <code>.env.example</code>, while the code keeps older, unsafe defaults:
+      <code>ai_client_timeout_seconds = 10</code> with 2 retries (the values before ADR-016) and a placeholder <code>jwt_secret</code>.
+      Nothing refuses to start with a placeholder secret. The RabbitMQ management port 15672 is published, and all demo accounts share one password.</td></tr>
+    <tr><td class="k">Interest paid</td><td>If a key is missing from <code>.env</code>, the timeout mismatch that ADR-016 fixed comes back (AV-1). With a
+      placeholder secret anyone can forge a token for any role (SEC-5); this had to be fixed by hand before the public demo tunnel (AR-3).</td></tr>
+    <tr><td class="k">Repayment</td><td><b>0.5 pd:</b> make the code defaults equal to ADR-016; refuse to start when <code>JWT_SECRET</code> is a known
+      placeholder or shorter than 32 characters (except in an explicit demo mode); move port 15672 into a Compose <code>debug</code> profile;
+      generate demo passwords at first start.</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>TD-6 Job published before the database commit (P2)</h3>
+  <table>
+    <tr><td class="k">Shortcut</td><td><code>ExecutionOrchestrator.start_run</code> inserts the QUEUED row, publishes
+      <code>ExecutionRequested</code> with publisher confirms, and only then commits. A broker failure rolls back cleanly (503 QUEUE_UNAVAILABLE),
+      but a commit failure after a confirmed publish leaves a job without an execution row.</td></tr>
+    <tr><td class="k">Interest paid</td><td>A worker would run tests that have no record, and its events would arrive for an unknown ID. Rare, but it
+      weakens the traceability behind QAS-7 and AV-2.</td></tr>
+    <tr><td class="k">Repayment</td><td><b>2–3 pd:</b> a transactional outbox: insert the message into an <code>outbox</code> table in the same
+      transaction and let a relay publish it after commit; the existing idempotent handlers already tolerate duplicates.</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>TD-7 Untested scenarios and fault modes (P2)</h3>
+  <table>
+    <tr><td class="k">Shortcut</td><td>QAS-4 (modifiability) and QAS-6 (usability) have protocols but were never run. QAS-2 was run only with a
+      fast-failing AI. Database-down and broker-down were never injected. The Claude adapter is tested only against a mocked SDK.</td></tr>
+    <tr><td class="k">Interest paid</td><td>Non-risks NR-4 and NR-5 rest on assumptions nobody has checked; risks AR-2 and AR-5 stay "analysed" rather
+      than measured; MOD-1 and USE-1 have no evidence.</td></tr>
+    <tr><td class="k">Repayment</td><td><b>2–3 pd:</b> run the prepared QAS-4 and QAS-6 protocols, QAS-2 in timeout mode, and one fault-injection
+      run each for PostgreSQL and RabbitMQ, with the existing evidence scripts.</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>TD-8 Runner Worker holds the host's Docker socket (P2)</h3>
+  <table>
+    <tr><td class="k">Shortcut</td><td>The worker mounts <code>/var/run/docker.sock</code> to create sandboxes (ADR-003, ADR-014). It never runs user
+      code and the socket is never mounted into a sandbox, but the socket gives full control of the host.</td></tr>
+    <tr><td class="k">Interest paid</td><td>The whole security argument for ASR-1 depends on the worker never being compromised (SEC-7, AR-4).</td></tr>
+    <tr><td class="k">Repayment</td><td><b>1–2 pd:</b> a Docker socket proxy that allows only create, start, wait, logs, kill and remove for the sandbox
+      image. Later: a stronger sandbox runtime (gVisor) or a separate runner host.</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>TD-9 Single node, no backup or restore procedure (P2)</h3>
+  <table>
+    <tr><td class="k">Shortcut</td><td>One host runs one PostgreSQL, one RabbitMQ and one Core Backend; there is no documented backup of the
+      <code>pgdata</code> volume (M2 R-010).</td></tr>
+    <tr><td class="k">Interest paid</td><td>A disk or host failure loses all projects, approvals and evidence (AUD-1, AV-3, AR-5).</td></tr>
+    <tr><td class="k">Repayment</td><td><b>1–2 pd:</b> a scheduled <code>pg_dump</code> with a tested restore procedure in the README. Replication of the
+      database and broker stays future work, accepted for a prototype.</td></tr>
+  </table>
+  </div>
+
+  <div class="avoid">
+  <h3>TD-10 to TD-13 Lower-priority debt (P3)</h3>
+  <table>
+    <tr><th style="width:9%">ID</th><th style="width:36%">Shortcut and interest</th><th>Repayment</th></tr>
+    <tr><td>TD-10</td><td>The UI polls run status every 2 s (assumption A-05). Load grows with every open run page; at ten times the users this
+      becomes a noticeable share of TD-1's capacity (PERF-2).</td><td><b>2–3 pd:</b> a server-sent-events endpoint fed by the existing
+      <code>execution.events</code> listener; keep polling as a fallback.</td></tr>
+    <tr><td>TD-11</td><td>A job redelivered after a worker crash is executed again although the execution is already INTERRUPTED. Results are safely
+      ignored, but runner capacity is wasted (SCL-1, R-011).</td><td><b>1 pd:</b> put a deadline in <code>ExecutionRequested</code>; the worker
+      drops jobs whose deadline has passed.</td></tr>
+    <tr><td>TD-12</td><td>stdout, stderr, JUnit XML and runner logs are stored in PostgreSQL (64 KB cap per item) and never deleted (AUD-1, R-012).</td>
+      <td><b>1–2 pd:</b> a retention rule (e.g. keep evidence of the last N runs per project); an object store only if the evolution scenario requires it.</td></tr>
+    <tr><td>TD-13</td><td>Python + pytest is assumed in the DB CHECK constraints, enums, sandbox image, report validator and test-file naming
+      (ADR-007, MOD-2). Deliberate; costs nothing until a second language is needed.</td><td><b>6–8 pd:</b> a "language profile"
+      (image, file naming, report parser) selected per project; only when the scope asks for it.</td></tr>
+  </table>
+  </div>
+
+  <p class="note"><b>Checked and not counted as debt.</b> Two interface risks listed with the utility tree are already handled in the
+    prototype. (1) The Core → AI timeout mismatch: ADR-016 sets 60 s with no retry on the Core side and 25 s × 2 attempts on the AI side,
+    so the AI side always gives up first. Only the code defaults are still old; that is TD-5. (2) Authorization on ID-addressed endpoints:
+    <code>GET /tests/{id}</code>, <code>/executions/{id}</code>, <code>/executions/{id}/logs</code> and <code>/reports/{id}</code> check project
+    membership in the business layer (<code>require_member</code>, ADR-011).</p>
+</section>
+
+<!-- ============================== PLAN ============================== -->
+<section>
+  <h2>4. Prioritized List of What We Would Change Next</h2>
+  <p>The list is ordered by value for the top scenarios per unit of effort. Items that protect a non-risk or close a High risk come first.
+    Every step ends with a check that shows the debt is repaid, normally by repeating the Milestone 3 experiment it affects.</p>
+
+  <table>
+    <tr><th style="width:4%">#</th><th style="width:27%">Change</th><th style="width:8%">Repays</th><th style="width:8%">Effort</th><th style="width:28%">Scenario / risk improved</th><th>Done when</th></tr>
+    <tr><td colspan="6" style="background:#fde2e1;font-weight:700">Wave 1 — now (≈ 3.5–5.5 pd)</td></tr>
+    <tr><td>1</td><td>Add a CI pipeline with branch protection</td><td>TD-3</td><td>0.5–1 pd</td><td>INT-4; keeps NR-6 true</td><td>A pull request that breaks an import contract is blocked</td></tr>
+    <tr><td>2</td><td>Safe defaults: ADR-016 values in code, refuse placeholder secrets, hide port 15672</td><td>TD-5</td><td>0.5 pd</td><td>AV-1, SEC-5; reduces AR-3</td><td>Backend refuses to start with <code>change-me</code>; a unit test covers it</td></tr>
+    <tr><td>3</td><td>Queue timeout in the watchdog (+ ADR)</td><td>TD-4</td><td>0.5–1 pd</td><td>INT-1, QAS-7</td><td>A run with no live worker ends INTERRUPTED after the timeout</td></tr>
+    <tr><td>4</td><td>AI bulkhead and slow-call breaker</td><td>TD-2 (step 1)</td><td>1 pd</td><td>AV-1, QAS-2; closes AR-2</td><td>QAS-2 in timeout mode: ≥ 99 % core requests succeed</td></tr>
+    <tr><td>5</td><td>Several Core Backend processes behind Nginx</td><td>TD-1 (step 1)</td><td>1–2 pd</td><td>PERF-1, QAS-1; reduces AR-1</td><td>QAS-1 repeated from a second machine; target met or the gap measured</td></tr>
+    <tr><td colspan="6" style="background:#fdf0d5;font-weight:700">Wave 2 — next (≈ 6–10 pd)</td></tr>
+    <tr><td>6</td><td>Run the missing experiments and fault injections</td><td>TD-7</td><td>2–3 pd</td><td>MOD-1, USE-1; turns AR-5 into measured</td><td>Results for QAS-4, QAS-6 and DB/broker outage in <code>evidence/</code></td></tr>
+    <tr><td>7</td><td>Transactional outbox for <code>ExecutionRequested</code></td><td>TD-6</td><td>2–3 pd</td><td>SEC-3, AV-2</td><td>Fault test: commit failure after publish leaves no orphan job</td></tr>
+    <tr><td>8</td><td>Docker socket proxy for the Runner Worker</td><td>TD-8</td><td>1–2 pd</td><td>SEC-7; reduces AR-4</td><td>QAS-3 suite still 13/13; worker cannot list or start other images</td></tr>
+    <tr><td>9</td><td>Backup and tested restore of the database</td><td>TD-9</td><td>1–2 pd</td><td>AV-3, AUD-1; reduces AR-5</td><td>Restore drill documented in the README</td></tr>
+    <tr><td colspan="6" style="background:#e3f4e8;font-weight:700">Wave 3 — later, or when the evolution scenario requires it (≈ 18–26 pd)</td></tr>
+    <tr><td>10</td><td>Push updates (server-sent events) instead of polling</td><td>TD-10</td><td>2–3 pd</td><td>PERF-2</td><td>Run page updates without polling; backend load per user falls</td></tr>
+    <tr><td>11</td><td>Asynchronous AI jobs; async read paths if still needed</td><td>TD-2, TD-1 (step 2)</td><td>11–14 pd</td><td>AV-1, PERF-1 at higher load</td><td>QAS-1 met at the new user target</td></tr>
+    <tr><td>12</td><td>Job deadline; evidence retention</td><td>TD-11, TD-12</td><td>2–3 pd</td><td>SCL-1, AUD-1</td><td>No re-runs after RUNNER_LOST; database size stays bounded</td></tr>
+    <tr><td>13</td><td>Language profiles (second language)</td><td>TD-13</td><td>6–8 pd</td><td>MOD-2</td><td>Only if a second language enters the scope</td></tr>
+  </table>
+
+  <h3>Why this order</h3>
+  <ul>
+    <li><b>CI first.</b> It costs the least and protects every later change: the architecture rules that keep the non-risks true are enforced
+      before the team starts changing the design.</li>
+    <li><b>Then the cheap fixes for High-ranked scenarios</b> (items 2–4): each closes a gap in a top-10 scenario of the utility tree for one
+      person-day or less.</li>
+    <li><b>Capacity before redesign.</b> Item 5 scales the existing design out; the expensive asynchronous rewrite (item 11) is done only if
+      the repeated QAS-1 measurement shows that scaling out is not enough.</li>
+    <li><b>Deliberate debt stays recorded, not repaid</b> (single language, single node), because it has no interest until the scope changes.
+      The evolution scenario decides which wave-3 items become necessary.</li>
+  </ul>
+
+  <h3>Link to the ATAM risk themes</h3>
+  <table>
+    <tr><th style="width:28%">Risk theme (risks section)</th><th style="width:20%">Debt behind it</th><th>Changes that address it</th></tr>
+    <tr><td>Capacity of the synchronous core (AR-1, AR-2)</td><td>TD-1, TD-2, TD-10</td><td>Items 4, 5, 10, 11</td></tr>
+    <tr><td>Trust boundary around the runner (AR-3, AR-4)</td><td>TD-5, TD-8</td><td>Items 2, 8</td></tr>
+    <tr><td>Prototype-level operations (AR-5)</td><td>TD-3, TD-4, TD-6, TD-7, TD-9</td><td>Items 1, 3, 6, 7, 9</td></tr>
+  </table>
+
+  <h3>References</h3>
+  <p style="font-size:9pt">[1] L. Bass, P. Clements, and R. Kazman, <i>Software Architecture in Practice</i>, 4th ed. Addison-Wesley, 2021, ch. 21 (ATAM).<br>
+  [2] W. Cunningham, "The WyCash Portfolio Management System," OOPSLA '92 Experience Report, 1992 (origin of the technical-debt metaphor).<br>
+  [3] M. Fowler, "Technical Debt Quadrant," 2009. [Online]. Available: https://martinfowler.com/bliki/TechnicalDebtQuadrant.html<br>
+  [4] TestPilot AI Team, <i>TestPilot AI – Software Architecture Document, Milestone 2</i>, CSE4203, Nov. 2026.<br>
+  [5] TestPilot AI Team, <i>TestPilot AI – Milestone 3: Architectural Prototype</i>, CSE4203, Nov. 2026.<br>
+  [6] TestPilot AI Team, <i>Milestone 4 – Utility Tree</i> and <i>Risks and Non-risks</i> sections, CSE4203, Dec. 2026.</p>
+</section>
+
+</body>
+</html>
