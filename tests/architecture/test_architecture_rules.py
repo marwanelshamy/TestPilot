@@ -94,7 +94,10 @@ def test_web_ui_talks_only_to_the_core_api():
         for target in ("ai-service", ":8001", "rabbitmq", "amqp://", ":5672", "postgres"):
             assert target not in text, f"{f.relative_to(REPO)} references {target}"
     nginx = (REPO / "web-ui" / "nginx.conf").read_text(encoding="utf-8")
-    assert re.findall(r"proxy_pass\s+(\S+);", nginx) == ["http://core-backend:8000"]
+    # proxy_pass may use a variable (re-resolved through Docker DNS); resolve it before checking the upstream.
+    variables = dict(re.findall(r"set\s+(\$\w+)\s+(\S+);", nginx))
+    upstreams = [variables.get(t, t) for t in re.findall(r"proxy_pass\s+(\S+);", nginx)]
+    assert upstreams == ["http://core-backend:8000"]
 
 
 def test_one_language_and_framework_in_the_mvp():
