@@ -48,9 +48,9 @@ export function ProjectsPage() {
     <>
       <div className="hello">
         <h1>
-          {greeting()}, <span className="grad-text">{first}</span>
+          {greeting()}, {first}
         </h1>
-        <p>What would you like to test today?</p>
+        <p>Pick a project to continue, or name a new one. Every test the AI suggests waits for a person to approve it before it runs.</p>
       </div>
 
       {can(user?.role, "createProject") && (
@@ -58,19 +58,19 @@ export function ProjectsPage() {
           <Folder />
           <input ref={nameRef} placeholder="Name a new project…" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} aria-label="Project name" />
           <input className="desc" placeholder="Description (optional)" value={description} onChange={(e) => setDescription(e.target.value)} aria-label="Description" />
-          <span className="pill" title="One language and framework in the MVP (C-01)">Python · pytest</span>
+          <span className="pill" title="One language and framework in the MVP (C-01)">Python / pytest</span>
           <button type="submit" className="send" disabled={busy || !name.trim()} aria-label="Create">
             <ArrowUp />
           </button>
         </form>
       )}
-      <div style={{ maxWidth: 720, margin: "-1.6rem auto 1.6rem" }}>
+      <div style={{ maxWidth: 760, margin: "-1.4rem 0 1.4rem" }}>
         <ErrorBanner error={formError} />
       </div>
 
       <ErrorBanner error={error} />
       <div className="row between" style={{ marginBottom: ".8rem" }}>
-        <h2 className="serif" style={{ fontSize: "1.35rem" }}>Your projects</h2>
+        <h2 style={{ fontSize: "1.45rem" }}>Your projects</h2>
         {data && <span className="count">{data.total}</span>}
       </div>
       {!data ? (
@@ -83,12 +83,12 @@ export function ProjectsPage() {
         <div className="project-grid">
           {data.items.map((p) => (
             <Link key={p.projectId} to={`/projects/${p.projectId}`} className="project-card">
-              <span className="pill">{p.programmingLanguage} · {p.testFramework}</span>
+              <span className="pill">{p.programmingLanguage} / {p.testFramework}</span>
               <h3>{p.name}</h3>
               <div className="small muted">{p.description || "No description"}</div>
               <div className="foot">
                 <span>Created {timeAgo(p.createdAt)}</span>
-                <span className="grad-text" style={{ fontWeight: 700 }}>Open →</span>
+                <span style={{ fontWeight: 600, color: "var(--ink)" }}>Open project</span>
               </div>
             </Link>
           ))}

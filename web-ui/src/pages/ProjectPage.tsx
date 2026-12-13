@@ -10,6 +10,10 @@ const TYPES: TestType[] = ["NORMAL", "BOUNDARY", "NEGATIVE"];
 type Tab = "workspace" | "runs" | "quality";
 
 /** One project: requirements (UC-1), AI/manual tests (UC-2), runs (UC-3), quality (UC-4). */
+
+/** Strip-holder colour per test status (flight-strip metaphor). */
+const STRIP: Record<string, string> = { APPROVED: "ok", REJECTED: "bad", DRAFT: "idle" };
+
 export function ProjectPage() {
   const { id } = useParams();
   const projectId = Number(id);
@@ -114,7 +118,7 @@ export function ProjectPage() {
           <h1 className="page-title">{project.data?.name ?? "…"}</h1>
           {project.data && (
             <div className="page-sub">
-              <span className="pill">{project.data.programmingLanguage} · {project.data.testFramework}</span>
+              <span className="pill">{project.data.programmingLanguage} / {project.data.testFramework}</span>
               {project.data.description && <span>{project.data.description}</span>}
             </div>
           )}
@@ -178,7 +182,7 @@ export function ProjectPage() {
             title="Test cases"
             icon={<Flask size={16} />}
             count={tests.data?.total}
-            actions={<span className="small faint">{approved.length} approved · {selected.length} selected</span>}
+            actions={<span className="small faint">{approved.length} approved, {selected.length} selected</span>}
           >
             {manualOpen && (
               <form className="stack" onSubmit={addManual} style={{ marginBottom: "1rem" }}>
@@ -205,7 +209,8 @@ export function ProjectPage() {
                 {items.map((t) => {
                   const isSel = selected.includes(t.testCaseId);
                   return (
-                    <div key={t.testCaseId} className={`test-row ${isSel ? "selected" : ""}`}>
+                    <div key={t.testCaseId} className={`test-row st-${STRIP[t.status] ?? "idle"} ${isSel ? "selected" : ""}`}>
+                      <div className="strip-holder">
                       <label className="check" title={t.status === "APPROVED" ? "Select to run" : "Only approved tests can run"}>
                         <input
                           type="checkbox"
@@ -216,19 +221,26 @@ export function ProjectPage() {
                         />
                         <Check size={16} />
                       </label>
-                      <div style={{ minWidth: 0 }}>
+                      </div>
+                      <div className="strip-main">
                         <div className="t-title">
                           <Link to={`/tests/${t.testCaseId}`}>{t.title}</Link> {t.aiGenerated && <AiBadge />}
                         </div>
                         <div className="t-meta">
-                          <span>{t.testType.toLowerCase()}</span>
-                          <span>v{t.version}</span>
-                          <span>{t.requirementIds.map((r) => reqTitleById.get(r) ?? r).join(", ") || "no requirement"}</span>
+                          {t.requirementIds.map((r) => reqTitleById.get(r) ?? r).join(", ") || "No requirement linked"}
                         </div>
+                      </div>
+                      <div className="strip-cell cap">
+                        <small>Type</small>
+                        {t.testType.toLowerCase()}
+                      </div>
+                      <div className="strip-cell">
+                        <small>Ver.</small>
+                        v{t.version}
                       </div>
                       <div className="t-right">
                         <Status value={t.status} />
-                        <Link to={`/tests/${t.testCaseId}`} className="faint" aria-label={`Open test ${t.testCaseId}`}><Chevron /></Link>
+                        <Link to={`/tests/${t.testCaseId}`} aria-label={`Open test ${t.testCaseId}`}><Chevron /></Link>
                       </div>
                     </div>
                   );

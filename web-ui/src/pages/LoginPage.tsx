@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
-import { Flask, Logo, Shield, Sparkles } from "../components/icons";
+import { Logo } from "../components/icons";
 import { ErrorBanner } from "../components/ui";
 
 const DEMO = [
@@ -36,41 +36,44 @@ export function LoginPage() {
 
   return (
     <div className="login">
-      <section className="login-hero" aria-hidden>
-        <span className="orb a" />
-        <span className="orb b" />
-        <span className="orb c" />
-        <div className="brand" style={{ padding: 0 }}>
-          <span className="brand-mark"><Logo size={20} /></span>
+      <section className="login-hero">
+        <div className="brand">
+          <span className="brand-mark"><Logo size={18} /></span>
           <span className="brand-name">TestPilot <span>AI</span></span>
         </div>
         <div>
-          <h1 className="hero-title">
-            Tests that <span className="grad-text">AI suggests</span>,<br />people approve,<br />and reality decides.
-          </h1>
-          <ul className="hero-points">
-            <li>
-              <span className="ic"><Sparkles /></span>
-              <span><b>Suggest</b>Turn requirements into normal, boundary and negative pytest cases.</span>
-            </li>
-            <li>
-              <span className="ic"><Shield /></span>
-              <span><b>Approve</b>Nothing runs until a human approves that exact version.</span>
-            </li>
-            <li>
-              <span className="ic"><Flask /></span>
-              <span><b>Run safely</b>Every run in a fresh, locked-down sandbox — pass or fail comes from pytest, never from the AI.</span>
-            </li>
-          </ul>
+          <h1 className="hero-title">Every test flies the same route.</h1>
+          {/* The product's workflow drawn as a course line on a chart: three waypoints, in order. */}
+          <svg className="route" viewBox="0 0 560 230" role="img" aria-label="Suggest, then approve, then run in the sandbox">
+            <circle className="ring" cx="470" cy="70" r="58" />
+            <circle className="ring" cx="470" cy="70" r="96" />
+            <path className="ghost-leg" d="M10 200 L70 168" />
+            <path className="leg" d="M70 168 L250 120 L470 70" />
+            <g>
+              <circle className="wp" cx="70" cy="168" r="9" />
+              <text className="wp-label" x="52" y="208">Suggest</text>
+              <text className="wp-note" x="52" y="226">AI drafts pytest cases</text>
+            </g>
+            <g>
+              <circle className="wp" cx="250" cy="120" r="9" />
+              <text className="wp-label" x="232" y="160">Approve</text>
+              <text className="wp-note" x="232" y="178">a person signs off</text>
+            </g>
+            <g>
+              <circle className="wp" cx="470" cy="70" r="9" />
+              <text className="wp-label" x="440" y="28">Run</text>
+              <text className="wp-note" x="440" y="46">sandbox decides</text>
+            </g>
+          </svg>
         </div>
-        <p className="small" style={{ color: "#8d89a3", margin: 0 }}>CSE4203 · Milestone 3 prototype</p>
+        <p className="hero-foot">The AI suggests. People approve. Pass or fail comes from pytest in a locked-down sandbox, never from the AI.</p>
       </section>
 
       <div className="login-side">
         <form className="login-card" onSubmit={submit}>
           <div>
-            <h2>Welcome back</h2>
-            <p className="muted" style={{ margin: ".3rem 0 0" }}>Sign in to your testing workspace.</p>
+            <h2>Sign in</h2>
+            <p className="muted" style={{ margin: ".3rem 0 0" }}>Use your team account, or pick a demo role below.</p>
           </div>
           <ErrorBanner error={error} />
           <label className="field">
@@ -85,7 +88,7 @@ export function LoginPage() {
             {busy ? "Signing in…" : "Sign in"}
           </button>
           <div>
-            <div className="small faint" style={{ marginBottom: ".45rem" }}>Try a demo account</div>
+            <div className="small faint" style={{ marginBottom: ".45rem" }}>Demo roles</div>
             <div className="demo-chips">
               {DEMO.map(([mail, label]) => (
                 <button

@@ -1,6 +1,8 @@
 # Starts TestPilot AI with its fixed public link and prints the address.
 # Usage (from the TestPilot folder):  powershell -ExecutionPolicy Bypass -File scripts\start-public.ps1
-$ErrorActionPreference = "Stop"
+# "Continue": in Windows PowerShell 5.1 a native command's stderr (e.g. "docker info" while Docker is stopped)
+# would otherwise abort the script. Exit codes are checked explicitly below.
+$ErrorActionPreference = "Continue"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
