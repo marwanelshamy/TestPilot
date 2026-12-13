@@ -1,6 +1,9 @@
 """UC-1 (projects + requirements) and UC-2 (generate / review / approve) through the real HTTP API."""
 
-from tests.conftest import GOOD_TEST_CODE
+from app.core.enums import Role
+from app.core.security import hash_password
+from app.repositories.models import User
+from tests.conftest import GOOD_TEST_CODE, PASSWORD, login
 
 
 # ---------------- auth & error format ----------------
@@ -58,9 +61,22 @@ def test_uc1_qa_cannot_create_project(client, qa):
     assert r.status_code == 403 and r.json()["error"]["code"] == "FORBIDDEN"
 
 
-def test_uc1_non_member_is_forbidden(client, dev, lead):
-    pid = client.post("/api/projects", headers=lead, json={"name": "Lead only"}).json()["id"]
-    assert client.get(f"/api/projects/{pid}", headers=dev).status_code == 403
+def test_uc1_new_project_is_shared_with_the_team(client, dev, qa, lead):
+    pid = client.post("/api/projects", headers=dev, json={"name": "Team project"}).json()["id"]
+    for who in (dev, qa, lead):
+        assert client.get(f"/api/projects/{pid}", headers=who).status_code == 200
+        assert pid in [p["projectId"] for p in client.get("/api/projects", headers=who).json()["items"]]
+    admin = login(client, "admin")
+    assert client.get(f"/api/projects/{pid}", headers=admin).status_code == 403
+
+
+def test_uc1_non_member_is_forbidden(client, dev, session):
+    pid = client.post("/api/projects", headers=dev, json={"name": "Before the newcomer"}).json()["id"]
+    session.add(User(name="Late", email="late@testpilot.local", password_hash=hash_password(PASSWORD),
+                     role=Role.DEVELOPER))
+    session.commit()
+    late = login(client, "late")
+    assert client.get(f"/api/projects/{pid}", headers=late).status_code == 403
     assert client.get("/api/projects/99999", headers=dev).status_code == 404
 
 

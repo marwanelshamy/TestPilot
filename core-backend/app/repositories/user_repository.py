@@ -3,6 +3,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.enums import Role
 from app.repositories.models import User
 
 
@@ -21,3 +22,8 @@ class UserRepository:
         self.s.add(user)
         self.s.flush()
         return user
+
+    def team_member_ids(self) -> list[int]:
+        """Every non-admin user. The prototype serves one team, so a new project is shared with all of them;
+        administrators stay outside project data (least privilege)."""
+        return list(self.s.scalars(select(User.user_id).where(User.role != Role.ADMIN)))

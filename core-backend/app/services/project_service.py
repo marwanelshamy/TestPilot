@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.actor import Actor
 from app.repositories.models import Project, Requirement
 from app.repositories.project_repository import ProjectRepository
+from app.repositories.user_repository import UserRepository
 from app.services._access import page_args, require_member
 
 
@@ -12,6 +13,7 @@ class ProjectService:
     def __init__(self, session: Session):
         self.s = session
         self.projects = ProjectRepository(session)
+        self.users = UserRepository(session)
 
     def create_project(self, actor: Actor, name: str, description: str | None) -> Project:
         project = Project(
@@ -21,7 +23,10 @@ class ProjectService:
             test_framework="pytest",
             created_by=actor.user_id,
         )
-        self.projects.add(project, member_ids=[actor.user_id])
+        # One-team prototype: the whole team (Developer, QA Assistant, Team Lead) can see and work on every new
+        # project; per-role permissions still apply and administrators are not members.
+        members = sorted({actor.user_id, *self.users.team_member_ids()})
+        self.projects.add(project, member_ids=members)
         self.s.commit()
         return project
 
