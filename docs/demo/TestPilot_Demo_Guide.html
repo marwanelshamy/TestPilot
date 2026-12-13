@@ -52,7 +52,7 @@
     <p class="lead">Hands-on examples for every role (Developer, QA Assistant, Team Lead and Administrator), plus a full
       team walkthrough script and a practice checklist for the Milestone 3 demo.</p>
     <table style="max-width:150mm">
-      <tr><th>Website</th><td><b>https://def-hats-routines-paste.trycloudflare.com</b><br><span class="small">Temporary link: it works only while the host PC is on with Docker and the tunnel running. A new link is created each time the tunnel restarts. Locally: http://127.0.0.1:8080</span></td></tr>
+      <tr><th>Website</th><td><b>https://reflected-jawed-mutable.ngrok-free.dev</b><br><span class="small">Fixed link: the address never changes. It works while the host PC is on with Docker running. On first visit ngrok shows a one-time notice: click <b>Visit Site</b>. Locally: http://127.0.0.1:8080</span></td></tr>
       <tr><th>Password (all accounts)</th><td><code>TestPilot#2026</code></td></tr>
       <tr><th>Sample project</th><td><b>Calculator Demo</b> (already set up)</td></tr>
     </table>
@@ -138,7 +138,7 @@
     <li>Watch the stepper: <b>Queued → Running in sandbox → Result</b>. Open <b>Runner evidence</b> to see pytest's output.</li>
     <li>If a test FAILED, click <b>Explain with AI</b>.</li>
   </ol>
-  <p class="expect">Pass/fail comes from pytest. The AI explanation appears as a reply bubble labelled as AI-generated, next to the real evidence.</p>
+  <p class="expect">Pass/fail comes from pytest. The AI explanation appears in a magenta panel labelled as AI-generated, next to the real evidence.</p>
   </div>
 
   <div class="box key"><b>Extra point to show:</b> open an approved test, click <b>Edit</b>, change one line and click <b>Save new version</b>. It becomes v2 and DRAFT and loses its checkbox until it is approved again.</div>
@@ -264,7 +264,7 @@
 
   <h3>Backup plan if something goes wrong live</h3>
   <ul>
-    <li><b>Website doesn't open:</b> on the host PC check Docker Desktop is running, then restart the tunnel (commands on the last page). The link will change.</li>
+    <li><b>Website doesn't open:</b> on the host PC check Docker Desktop is running, then run the start script (last page). The link stays the same.</li>
     <li><b>AI generation is slow or shows "AI unavailable":</b> that's QAS-2 working. Say so, then use <b>Add manually</b> or the ready-made tests in Calculator Demo.</li>
     <li><b>A run stays in QUEUED:</b> the runner workers may be restarting. Wait about 20 s; a lost run ends as INTERRUPTED and is never counted as passed (QAS-7).</li>
     <li><b>Your own examples behave oddly:</b> switch to <b>Calculator Demo</b>, which is already set up.</li>
@@ -302,9 +302,10 @@
   </table>
 
   <h3>For the person hosting the website (PowerShell)</h3>
-<pre>docker rm -f testpilot-tunnel
-docker run -d --name testpilot-tunnel --network testpilot_edge cloudflare/cloudflared:latest tunnel --no-autoupdate --url http://web-ui:80
-docker logs testpilot-tunnel      # look for the new https://….trycloudflare.com link</pre>
+<pre>cd C:\Users\IT\Downloads\TestPilot
+powershell -ExecutionPolicy Bypass -File scripts\start-public.ps1   # starts Docker, the app and the link
+docker compose --profile public down                                # stop everything</pre>
+<p class="small">The script prints <b>https://reflected-jawed-mutable.ngrok-free.dev</b> when the site is ready (usually under a minute).</p>
 </section>
 
 </body>
