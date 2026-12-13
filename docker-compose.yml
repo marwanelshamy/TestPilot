@@ -58,6 +58,7 @@ services:
 
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped            # come back after a Docker/PC restart
     environment:
       POSTGRES_DB: testpilot
       POSTGRES_USER: testpilot
@@ -71,6 +72,7 @@ services:
 
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped            # come back after a Docker/PC restart
     environment:
       RABBITMQ_DEFAULT_USER: testpilot
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
@@ -81,6 +83,19 @@ services:
       interval: 5s
       retries: 10
     networks: [internal]
+
+  # Optional public link with a FIXED address (demo only; see risk AR-3). Off by default:
+  #   docker compose --profile public up -d
+  # Needs NGROK_AUTHTOKEN and NGROK_DOMAIN in .env (free ngrok account -> one free static domain).
+  tunnel:
+    image: ngrok/ngrok:latest
+    profiles: ["public"]
+    restart: unless-stopped            # reconnects by itself after network drops and PC restarts
+    command: ["http", "web-ui:80", "--url=https://${NGROK_DOMAIN:-set-NGROK_DOMAIN-in-.env}"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    depends_on: [web-ui]
+    networks: [edge]
 
 networks:
   edge: {}
